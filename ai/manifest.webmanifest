@@ -1,0 +1,16 @@
+{
+  "name": "유튜브 악보 캡처 AI",
+  "short_name": "악보캡처 AI",
+  "description": "유튜브 영상 속 악보를 캡처하고 AI로 도돌이표 악보를 만들어요",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "ko",
+  "background_color": "#f6f5f1",
+  "theme_color": "#16161a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
