@@ -183,6 +183,7 @@ header{padding-top:max(16px,env(safe-area-inset-top))}
 .showRow button{min-height:38px;font-size:13px;border-color:var(--line)}
 .showRow.off{opacity:.45;pointer-events:none}
 @media(max-width:600px){ .modeRow label{flex-basis:100%} .showRow .chip span{min-height:34px;font-size:13px} .cliGrp .row>button{flex:1 1 auto} }
+.cropBox{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:#fbfbf9}
 .aiTag{display:inline-block;background:var(--acc);color:#fff;font-size:15px;padding:2px 8px;border-radius:6px;vertical-align:middle}
 input[type=password],input[type=number]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 input[type=password]{flex:1 1 240px}
@@ -422,6 +423,15 @@ table.ai tr.un td{color:var(--mute);background:#fbfbf9}
     <label class="opt">한 이미지에 묶을 줄 수
       <select id="aiPer"><option>4</option><option selected>6</option><option>8</option></select>
     </label>
+  </div>
+  <div class="cropBox">
+    <div class="row">
+      <button id="aiCrop">✂ 악보 부분만 자르기</button>
+      <button id="aiCropUndo" disabled>↶ 자르기 되돌리기</button>
+      <label class="opt"><input type="checkbox" id="aiCropDel" checked> 악보가 없는 장은 지우기</label>
+    </div>
+    <label class="opt" style="margin-top:8px"><input type="checkbox" id="aiCropAuto" checked> <span><b>AI로 분석하기</b>를 누르면 먼저 악보 부분만 잘라요 (검은 띠·영상 화면·유튜브 화면 빼기)</span></label>
+    <p class="status" id="aiCropStatus" style="margin:6px 0 0"></p>
   </div>
   <div class="row" style="margin-top:12px">
     <button class="rec" id="aiRun">✦ AI로 분석하기</button>
@@ -1623,11 +1633,12 @@ ${tiles.length>1?'이미지 '+tiles.length+'장에 나눠 담았다. ':''}캡처
  "unused":[{"cap":3,"reason":"제목 화면"}]}`;
 }
 let aiAbort=null;
-async function callAI(prov,model,key,tiles,prompt,signal){
+async function callAI(prov,model,key,tiles,prompt,signal,sys){
+  sys=sys||AI_SYSTEM;
   if(aiMode()==='cli'){
     const caption=tiles.map((t,k)=>`이미지 ${k+1} (img-${String(k+1).padStart(2,'0')}.jpg): 캡처 #${t.from}~#${t.to}`).join('\n');
     const r=await fetch('/__ai/run',{method:'POST',signal,headers:{'X-YSA':'1','content-type':'application/json'},body:JSON.stringify({
-      prov,model,effort:$('aiEffort').value,system:AI_SYSTEM,prompt:caption+'\n\n'+prompt,images:tiles.map(t=>t.data.split(',')[1])})});
+      prov,model,effort:$('aiEffort').value,system:sys,prompt:caption+'\n\n'+prompt,images:tiles.map(t=>t.data.split(',')[1])})});
     const j=await r.json();
     if(j.error) throw new Error(j.error);
     return {text:j.text||'',cut:false};
@@ -1641,7 +1652,7 @@ async function callAI(prov,model,key,tiles,prompt,signal){
     content.push({type:'text',text:prompt});
     const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{
       'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'
-    },body:JSON.stringify({model,max_tokens:16000,system:AI_SYSTEM,messages:[{role:'user',content}]})});
+    },body:JSON.stringify({model,max_tokens:16000,system:sys,messages:[{role:'user',content}]})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok) throw new Error(apiErr(r.status,j.error&&j.error.message));
     const text=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
@@ -1653,7 +1664,7 @@ async function callAI(prov,model,key,tiles,prompt,signal){
     content.push({type:'image_url',image_url:{url:t.data,detail:'high'}});
   });
   content.push({type:'text',text:prompt});
-  const body={model,messages:[{role:'system',content:AI_SYSTEM},{role:'user',content}],response_format:{type:'json_object'},max_completion_tokens:16000};
+  const body={model,messages:[{role:'system',content:sys},{role:'user',content}],response_format:{type:'json_object'},max_completion_tokens:16000};
   const send=b=>fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal,headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify(b)});
   let r=await send(body), j=await r.json().catch(()=>({}));
   if(!r.ok && r.status===400 && /response_format/i.test(j.error&&j.error.message||'')){ delete body.response_format; r=await send(body); j=await r.json().catch(()=>({})); }
@@ -1706,6 +1717,13 @@ $('aiRun').onclick=async()=>{
     if($('aiRemember').checked) LS('ysa-key-'+prov,key);
   }
   LS(modelKey(),model);
+  if($('aiCropAuto').checked && caps.some(c=>!c.cropDone)){
+    $('aiRun').disabled=true;
+    const ok=await aiCropRun(true);
+    $('aiRun').disabled=false;
+    if(!ok) return;
+    if(!caps.length){ toast('남은 악보가 없어요'); return; }
+  }
   const tiles=makeTiles(+$('aiPer').value), prompt=aiPrompt(tiles);
   aiAbort=new AbortController();
   $('aiRun').disabled=true; $('aiStop').hidden=false;
@@ -1802,6 +1820,99 @@ $('aiBody').addEventListener('click',e=>{
 });
 $('aiAdd').onclick=()=>{ if(!ai) return; ai.items.push(normItem({ids:[]})); aiChanged(); };
 
+/* ================= AI로 악보 부분만 자르기 ================= */
+const CROP_SYSTEM='너는 화면 캡처에서 악보 영역을 정확히 찾는 도우미다. 보이는 이미지만 근거로 좌표를 답하고, 응답은 지정한 JSON 하나만 출력한다.';
+function cropPrompt(list){
+  return `각 이미지는 유튜브 드럼·밴드 연주 영상에서 캡처한 화면이다. 이미지와 캡처 번호: ${list.map((n,k)=>'이미지 '+(k+1)+' = 캡처 #'+n).join(', ')}.
+각 캡처에서 "악보 영역"만 감싸는 사각형 하나를 찾아라.
+- 악보 영역: 흰색(밝은) 배경 위의 오선, 음표·쉼표, 마디 번호, 템포·리허설 기호(A, B…), 그리고 그 아래 붙은 가사까지.
+- 빼야 할 것: 연주 영상 부분, 검은 띠·검은 여백, 유튜브 화면 요소(제목, 버튼, 추천 영상 목록, 채널 정보), 자막.
+- 악보 줄이 여러 개면 모두 포함하는 하나의 사각형. 악보가 잘려 있으면 보이는 부분만.
+- 악보가 없거나(영상·유튜브 화면뿐) 너무 작아 쓸 수 없으면 box를 null.
+좌표는 그 이미지 기준 비율: 왼쪽 위 (0,0), 오른쪽 아래 (1,1). [x0,y0,x1,y1] 순서, 소수 셋째 자리까지. 잘리는 것보다 조금 넉넉한 편이 낫다.
+아래 JSON 하나만 출력:
+{"boxes":[{"cap":1,"box":[0.02,0.61,0.98,0.93]},{"cap":2,"box":null,"why":"악보 없음"}]}`;
+}
+// AI 상자를 흰 배경 경계에 딱 맞게 다듬기 (검은 띠·영상 가장자리 제거)
+function refineBox(cv,b){
+  const W=cv.width,H=cv.height, m=.03;
+  let x0=Math.max(0,b[0]-m), y0=Math.max(0,b[1]-m), x1=Math.min(1,b[2]+m), y1=Math.min(1,b[3]+m);
+  const px=Math.round(x0*W), py=Math.round(y0*H), pw=Math.max(1,Math.round((x1-x0)*W)), ph=Math.max(1,Math.round((y1-y0)*H));
+  const k=Math.min(1,600/pw), w=Math.max(1,Math.round(pw*k)), h=Math.max(1,Math.round(ph*k));
+  const t=document.createElement('canvas'); t.width=w; t.height=h; const tx=t.getContext('2d',{willReadFrequently:true});
+  tx.drawImage(cv,px,py,pw,ph,0,0,w,h);
+  const d=tx.getImageData(0,0,w,h).data, br=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++){ const r=d[i*4],g=d[i*4+1],bl=d[i*4+2]; br[i]=(r*.299+g*.587+bl*.114)>165 && Math.max(r,g,bl)-Math.min(r,g,bl)<60 ? 1:0; }
+  const rowF=y=>{ let n=0; for(let x=0;x<w;x++) n+=br[y*w+x]; return n/w; };
+  let top=0,bot=h-1; while(top<bot&&rowF(top)<.45) top++; while(bot>top&&rowF(bot)<.45) bot--;
+  const colF=x=>{ let n=0; for(let y=top;y<=bot;y++) n+=br[y*w+x]; return n/(bot-top+1); };
+  let lef=0,rig=w-1; while(lef<rig&&colF(lef)<.45) lef++; while(rig>lef&&colF(rig)<.45) rig--;
+  const area=(rig-lef+1)*(bot-top+1)/(w*h), aiArea=(b[2]-b[0])*(b[3]-b[1])/((x1-x0)*(y1-y0));
+  if(bot-top<6||rig-lef<20||area<aiArea*.35) return {x:Math.round(b[0]*W),y:Math.round(b[1]*H),w:Math.round((b[2]-b[0])*W),h:Math.round((b[3]-b[1])*H),refined:false};
+  return {x:px+Math.round(lef/k),y:py+Math.round(top/k),w:Math.round((rig-lef+1)/k),h:Math.round((bot-top+1)/k),refined:true};
+}
+function applyCrop(c,r){
+  const W=c.canvas.width,H=c.canvas.height;
+  r.x=Math.max(0,Math.min(W-2,r.x)); r.y=Math.max(0,Math.min(H-2,r.y)); r.w=Math.max(2,Math.min(W-r.x,r.w)); r.h=Math.max(2,Math.min(H-r.y,r.h));
+  if(!c.orig) c.orig={canvas:c.canvas,rects:c.rects};
+  const n=document.createElement('canvas'); n.width=r.w; n.height=r.h; n.getContext('2d').drawImage(c.canvas,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+  // 지우개 칸도 새 크기에 맞게 옮기기
+  c.rects=c.rects.map(q=>{ const ax=q.x*W-r.x, ay=q.y*H-r.y, ax2=ax+q.w*W, ay2=ay+q.h*H;
+    const cx=Math.max(0,ax), cy=Math.max(0,ay), cx2=Math.min(r.w,ax2), cy2=Math.min(r.h,ay2);
+    return cx2>cx&&cy2>cy ? {x:cx/r.w,y:cy/r.h,w:(cx2-cx)/r.w,h:(cy2-cy)/r.h} : null; }).filter(Boolean);
+  c.canvas=n; c.cropDone=true; refreshThumb(c);
+}
+let cropAbort=null;
+async function aiCropRun(fromAnalyze){
+  if(!caps.length){ toast('먼저 악보를 캡처하세요'); return false; }
+  const prov=$('aiProv').value, model=$('aiModel').value.trim(), key=$('aiKey').value.trim(), cli=aiMode()==='cli';
+  if(!cli&&!key){ toast('아래 API 키를 넣어 주세요'); $('aiKey').focus(); return false; }
+  const todo=caps.filter(c=>!c.cropDone); if(!todo.length){ toast('이미 모두 잘랐어요'); return true; }
+  const st=h=>{ $('aiCropStatus').innerHTML=h; };
+  $('aiCrop').disabled=true; cropAbort=new AbortController(); $('aiStop').hidden=false;
+  const BATCH=16; let cut=0, none=[], loose=0;
+  try{
+    for(let s=0;s<todo.length;s+=BATCH){
+      const part=todo.slice(s,s+BATCH), nums=part.map(c=>idx(c.id)+1);
+      st(`<span class="spin"></span><b>악보 부분 찾는 중</b> · ${s+1}~${s+part.length} / ${todo.length}장${cli?' (구독 로그인)':''}`);
+      const tiles=part.map((c,k)=>{ const sc=Math.min(1,1000/c.canvas.width), t=document.createElement('canvas'); t.width=Math.round(c.canvas.width*sc); t.height=Math.round(c.canvas.height*sc);
+        t.getContext('2d').drawImage(c.canvas,0,0,t.width,t.height); return {from:nums[k],to:nums[k],data:t.toDataURL('image/jpeg',.85)}; });
+      const res=await callAI(prov,model||(cli?'':AI_MODELS[prov].def),key,tiles,cropPrompt(nums),cropAbort.signal,CROP_SYSTEM);
+      const a=res.text.indexOf('{'), b=res.text.lastIndexOf('}');
+      if(a<0||b<=a) throw new Error('AI 응답에서 JSON을 찾지 못했어요');
+      const j=JSON.parse(res.text.slice(a,b+1)), map={};
+      (j.boxes||[]).forEach(x=>{ if(x&&x.cap!=null) map[Math.round(+x.cap)]=x.box; });
+      part.forEach((c,k)=>{
+        const bx=map[nums[k]];
+        if(bx===null){ none.push(c); return; }
+        if(!Array.isArray(bx)||bx.length!==4||bx.some(v=>typeof v!=='number'||!(v>=-.05&&v<=1.05))) return; // 답이 없거나 이상하면 그대로 둠
+        let [x0,y0,x1,y1]=bx.map(v=>Math.min(1,Math.max(0,v))); if(x1<x0)[x0,x1]=[x1,x0]; if(y1<y0)[y0,y1]=[y1,y0];
+        if(x1-x0<.05||y1-y0<.03) return;
+        if(x0<.01&&y0<.01&&x1>.99&&y1>.99){ c.cropDone=true; return; } // 이미 악보뿐
+        const r=refineBox(c.canvas,[x0,y0,x1,y1]); if(!r.refined) loose++;
+        applyCrop(c,r); cut++;
+      });
+    }
+    let removed=0;
+    if($('aiCropDel').checked&&none.length){ const ids=none.map(c=>idx(c.id)).filter(i=>i>=0); removed=ids.length; delCaps(ids); }
+    else none.forEach(c=>c.cropDone=true);
+    renderList(); markDirty(); if(pageCanvases.length) rebuildSheet();
+    $('aiCropUndo').disabled=!caps.some(c=>c.orig);
+    st(`✂ <b>${cut}장</b>을 악보 부분만 잘랐어요`+(removed?` · 악보 없는 <b>${removed}장</b> 지움 (3단계 ↶ 삭제 되돌리기로 살릴 수 있어요)`:none.length?` · 악보 없는 ${none.length}장은 그대로 둠`:'')+(loose?` · ${loose}장은 경계가 흐려 AI 상자 그대로 잘랐어요`:'')+(fromAnalyze?' · 이어서 구조 분석을 시작해요':''));
+    return true;
+  }catch(e){
+    st(e.name==='AbortError'?'자르기를 취소했어요.':'<b>자르기 실패</b> · '+esc(e.message));
+    return false;
+  }finally{ $('aiCrop').disabled=false; cropAbort=null; $('aiStop').hidden=true; }
+}
+$('aiCrop').onclick=()=>aiCropRun(false);
+$('aiCropUndo').onclick=()=>{
+  let n=0; caps.forEach(c=>{ if(c.orig){ c.canvas=c.orig.canvas; c.rects=c.orig.rects; delete c.orig; c.cropDone=false; refreshThumb(c); n++; } });
+  $('aiCropUndo').disabled=true; renderList(); markDirty(); if(pageCanvases.length) rebuildSheet();
+  $('aiCropStatus').textContent=n+'장을 자르기 전으로 되돌렸어요.';
+};
+$('aiStop').addEventListener('click',()=>{ if(cropAbort) cropAbort.abort(); });
+
 /* ================= 반복 기호 그리기 ================= */
 // 오선 위치 찾기: 가로로 길게 이어진 어두운 줄 = 오선
 function staves(im){
@@ -1890,7 +2001,7 @@ function makeProject(){
     app:'drum-sheet-capture', variant:'ai', version:PJ_VER, savedAt:new Date().toISOString(),
     title:$('title').value, youtube:$('ytUrl').value.trim(),
     crop, settings:readSettings(),
-    captures:caps.map(c=>({t:c.t, rects:c.rects, image:c.canvas.toDataURL('image/png')})),
+    captures:caps.map(c=>({t:c.t, rects:c.rects, crop:c.cropDone?1:0, image:c.canvas.toDataURL('image/png')})),
     ai: ai ? {provider:ai.provider, model:ai.model, via:ai.via, summary:ai.summary, raw:ai.raw, at:ai.at,
       items:ai.items.map(({ids,...r})=>({...r, caps:ids.map(idx).filter(i=>i>=0)})),
       unused:ai.unused.map(u=>({cap:idx(u.id),reason:u.reason})).filter(u=>u.cap>=0)} : null
@@ -1937,7 +2048,7 @@ async function loadProject(text,name,handle){
       const im=await loadImg(c.image);
       const cv=document.createElement('canvas'); cv.width=im.naturalWidth; cv.height=im.naturalHeight;
       cv.getContext('2d').drawImage(im,0,0);
-      const cap={id:++seq,canvas:cv,t:c.t??null,rects:Array.isArray(c.rects)?c.rects:[],thumb:''};
+      const cap={id:++seq,canvas:cv,t:c.t??null,rects:Array.isArray(c.rects)?c.rects:[],thumb:'',cropDone:!!c.crop};
       refreshThumb(cap); list.push(cap);
     }
     caps=list; trash.length=0; updUndo(); lastSig=null; closeV();
