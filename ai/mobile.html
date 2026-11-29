@@ -311,6 +311,7 @@ table.ai tr.un td{color:var(--mute);background:#fbfbf9}
     <button class="rec" id="btnSelf">● 앱 화면 캡처 연결</button>
     <button id="btnTab">다른 탭 캡처</button>
   </div>
+  <div class="warn" id="capErr" hidden></div>
   <div id="srcPanel" hidden>
     <div class="stage"><canvas id="preview"></canvas></div>
     <div class="crop">
@@ -738,18 +739,40 @@ function resetSource(){
   if(capV.srcObject){ capV.srcObject.getTracks().forEach(t=>t.stop()); capV.srcObject=null; }
   mode=null; src=null; $('srcPanel').hidden=true;
 }
+/* 화면 캡처가 안 될 때: 원인별로 할 일을 화면에 안내 */
+const UA=navigator.userAgent, IS_MAC=/Macintosh/.test(UA)&&!isIOS;
+const IS_SAFARI=/Safari\//.test(UA)&&!/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(UA);
+function capFail(html){ const w=$('capErr'); w.innerHTML=html; w.hidden=false; w.scrollIntoView({behavior:'smooth',block:'center'}); }
+const copyBtn='<button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>this.textContent=\'✓ 주소 복사됨\')" style="margin-top:8px">이 주소 복사</button>';
+function safariHelp(){
+  capFail('<b>Safari에서는 화면 캡처를 쓸 수 없어요.</b><br>Safari는 “이 탭”만 골라 공유하는 기능을 지원하지 않아요. <b>Chrome</b>(또는 Edge)에서 이 주소를 열어 주세요.<br>'+copyBtn+'<br><small>Safari에서는 1단계의 <b>영상 파일 열기</b>(내려받은 영상)는 쓸 수 있어요.</small>');
+}
+function permHelp(e){
+  capFail(IS_MAC
+    ? '<b>화면 기록 권한이 없어 캡처를 시작하지 못했어요.</b><ol style="margin:6px 0 0;padding-left:1.3em"><li>Mac <b>시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음</b></li><li><b>Google Chrome</b>을 켜기 (목록에 없으면 + 로 추가)</li><li>Chrome을 <b>완전히 종료(⌘Q)</b>한 뒤 다시 열고 이 주소로 돌아오기</li></ol><small>오류: '+esc(e.name+' · '+e.message)+'</small>'
+    : '<b>캡처를 시작하지 못했어요.</b> 다른 프로그램(화면 녹화·화상회의)이 화면을 쓰고 있으면 끄고, Chrome을 다시 시작해 보세요.<br><small>오류: '+esc(e.name+' · '+e.message)+'</small>');
+}
+// 사파리는 페이지에 붙지 않은 영상이 재생을 멈춰 버려서, 안 보이게 붙여 둬요
+capV.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+document.body.appendChild(capV);
 async function startCapture(self){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){ toast('이 브라우저는 화면 캡처를 지원하지 않아요. PC 크롬을 쓰거나 영상 파일을 여세요.'); return; }
+  $('capErr').hidden=true;
+  if(IS_SAFARI){ safariHelp(); return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){ capFail('<b>이 브라우저는 화면 캡처를 지원하지 않아요.</b> PC의 <b>Chrome</b>에서 열거나, 1단계에서 영상 파일을 여세요.<br>'+copyBtn); return; }
   if(self&&pk!=='yt'){ toast('먼저 1단계에서 “앱에서 재생”으로 영상을 띄워 주세요'); return; }
   try{
     const opt={video:{displaySurface:'browser',frameRate:{ideal:10,max:12}},audio:false};
     if(self){ opt.preferCurrentTab=true; opt.selfBrowserSurface='include'; } else opt.selfBrowserSurface='exclude';
     const s=await navigator.mediaDevices.getDisplayMedia(opt);
     resetSource();
-    capV.srcObject=s; await capV.play();
+    capV.srcObject=s;
+    try{ await capV.play(); }catch(pe){ await new Promise(r=>setTimeout(r,300)); await capV.play().catch(()=>{}); }
     s.getVideoTracks()[0].onended=()=>{ stopAuto(); setStatus('캡처 연결이 끝났어요.'); };
     mode=self?'self':'tab'; src=capV; ready();
-  }catch(e){ if(e.name!=='NotAllowedError') toast('캡처 연결 실패: '+e.message); }
+  }catch(e){
+    if(e.name==='NotAllowedError' && !/system|시스템/i.test(e.message)) return; // 공유 창에서 취소한 경우
+    permHelp(e);
+  }
 }
 $('btnSelf').onclick=()=>startCapture(true);
 $('btnTab').onclick=()=>startCapture(false);
