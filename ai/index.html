@@ -2,7 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="악보 캡처 AI">
+<meta name="theme-color" content="#16161a">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>유튜브 악보 캡처 AI</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -66,7 +68,6 @@ details code{background:#eee;padding:1px 5px;border-radius:4px;color:var(--ink)}
 .warn{background:#fff4e5;border:1px solid #f3c58b;color:#7a4a00;border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}
 .stage{position:relative;background:#111;border-radius:8px;overflow:hidden;margin:12px 0;touch-action:none}
 #preview{display:block;width:100%;height:auto;cursor:crosshair}
-@media(max-width:700px){ #preview{width:auto;max-width:100%;max-height:65vh;margin:0 auto} }
 .crop{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;background:#f1f0ec;border-radius:8px;padding:10px 14px}
 .crop label{display:grid;grid-template-columns:3.5em minmax(0,1fr) 3.5em;align-items:center;gap:8px;font-size:15px}
 .crop input{width:100%;height:32px;accent-color:var(--acc)}
@@ -90,6 +91,64 @@ details code{background:#eee;padding:1px 5px;border-radius:4px;color:var(--ink)}
 #pages .ln:hover button,#pages .ln button:focus-visible{opacity:1}
 @media(hover:none){#pages .ln button{opacity:.9}}
 .gapCtl input{width:180px;height:32px;accent-color:var(--acc)}
+.mguide{margin-top:12px;background:#eef4ff;border:1px solid #bcd0f5;border-radius:10px;padding:12px 14px;font-size:15px;color:#1b2a44}
+.mguide ol{margin:8px 0;padding-left:1.3em}.mguide li{margin:4px 0}.mguide p{margin:6px 0 0;font-size:13px;color:#4a5a77}
+label.btn.primaryish{background:var(--ink);color:#fff}
+@media(hover:none){.keys{display:none}#pages .ln{border-color:rgba(215,38,30,.35)}#pages .ln button{opacity:1;min-height:36px;font-size:14px;top:-18px}}
+.nocap .playerCol{position:static}
+header{padding-top:max(16px,env(safe-area-inset-top))}
+.layout{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+@media(max-width:600px){
+  header{padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+  header h1{font-size:21px} header p{display:none}
+  .proj{width:100%;gap:6px} .pname{width:100%;max-width:none;margin:0}
+  .proj button{flex:1 1 auto;min-height:40px;padding:0 10px;font-size:13px}
+  .layout{padding-top:10px;gap:12px}
+  .card{padding:14px;border-radius:10px;margin-bottom:12px}
+  .card h2{font-size:18px}
+  .row{gap:8px}
+  .row>button,.row>label.btn{flex:1 1 auto}
+  input[type=text]{flex-basis:100%}
+  .crop{grid-template-columns:1fr}
+  label.opt{flex-wrap:wrap}
+  label.opt:has(input[type=checkbox]){flex-wrap:nowrap;align-items:flex-start}
+  label.opt input[type=checkbox]{margin-top:4px;flex:none}
+  .gapCtl{width:100%}.gapCtl input{flex:1;width:auto;min-width:120px}
+  #list{grid-template-columns:1fr}
+  .presets button{flex:1}
+  .modal{padding:0}.mbox{border-radius:0;height:100%;padding:12px}
+  .vwimg img{max-height:55vh}
+  #pages{gap:12px}
+  #pages .ln button{width:30px;min-height:30px;height:30px;padding:0;border-radius:50%;top:-12px;right:-12px;font-size:15px;justify-content:center}
+  #pages .ln button .t{display:none}
+}
+.mobile #ytRow,.mobile #directRow,.mobile .keys,.mobile #ytWarn,.mobile #fileHelp{display:none!important}
+.mobile .layout{display:block;max-width:680px}
+.mobile.hasvid #mGuide{display:none}
+.mobile #pjSaveAs{display:none}
+.mobile .playerCol{display:none;position:static;padding:0;margin-top:12px;background:none}
+.mobile.hasvid .playerCol{display:block}
+.mobile .vbox{max-height:none;height:auto;aspect-ratio:16/9}
+.mobile #fileInBtn{width:100%;min-height:52px;font-size:17px;justify-content:center}
+.mobile #fileInNote{width:100%}
+.mobile input.asStepper{display:none}
+.stepBtn{min-width:48px;min-height:44px;padding:0;font-size:24px;line-height:1;border-radius:10px;border-color:var(--line);background:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stepBtn:active{background:#eee}
+.mobile .crop label{grid-template-columns:3.5em 48px minmax(0,1fr) 48px;gap:8px}
+.mobile .crop label output{grid-column:3;text-align:center;font-size:17px;color:var(--ink);font-weight:600}
+.mobile .crop label .stepBtn:first-of-type{grid-column:2;grid-row:1}
+.mobile .crop label .stepBtn:last-of-type{grid-column:4;grid-row:1}
+.mobile .gapCtl{display:grid;grid-template-columns:5em 48px minmax(0,1fr) 48px;align-items:center;gap:8px}
+.mobile .gapCtl>span{display:none}
+.mobile .gapCtl output{grid-column:3;grid-row:1;text-align:center;font-size:17px;font-weight:600}
+.mobile .gapCtl .stepBtn:first-of-type{grid-column:2;grid-row:1}
+.mobile .gapCtl .stepBtn:last-of-type{grid-column:4;grid-row:1}
+.verSw{display:inline-flex;margin-top:10px;background:#2a2a30;border-radius:999px;padding:3px;gap:2px}
+.verSw a{color:#c9c8c2;text-decoration:none;font-size:14px;padding:7px 14px;border-radius:999px;min-height:34px;display:inline-flex;align-items:center;white-space:nowrap}
+.verSw a[aria-current]{background:#fff;color:var(--ink);font-weight:700}
+.verSw a:not([aria-current]):hover{color:#fff}
+.verSw a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+@media(max-width:600px){.verSw{display:flex;width:100%;margin:4px 0 2px}.verSw a{flex:1;justify-content:center;font-size:15px;min-height:40px}}
 .sheetHint{font-size:14px;color:var(--mute);margin:10px 0 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:20}
 .toast.on{opacity:1}
@@ -123,34 +182,7 @@ details code{background:#eee;padding:1px 5px;border-radius:4px;color:var(--ink)}
 .chip small{font-size:12px}
 .showRow button{min-height:38px;font-size:13px;border-color:var(--line)}
 .showRow.off{opacity:.45;pointer-events:none}
-.mobNote{margin:4px 0 10px;font-size:15px}
-.mobWays{display:grid;gap:10px}
-.mobWay{display:block;border:1px solid var(--ink);border-radius:12px;padding:12px 14px;background:#fff;cursor:pointer}
-.mobWay>b{display:block;font-size:16px;margin-bottom:4px}
-.mobWay>span{display:block;font-size:14px;color:var(--mute)}
-.mobWay>span b{color:var(--ink)}
-.mobWay .tag{display:inline-block;font-size:12px;color:#fff;background:var(--acc);border-radius:4px;padding:0 6px;margin-left:4px;vertical-align:2px}
-.mobWay:active{background:#f1f0ec}
-@media(max-width:700px){
-  header{padding:12px 14px}
-  header h1{font-size:21px}
-  header p{font-size:13px}
-  .pname{max-width:100%;flex-basis:100%}
-  .proj button{flex:1 1 auto;padding:0 10px}
-  .layout{padding:10px 10px 60px;gap:12px}
-  .playerCol{position:static}
-  .card{padding:14px;border-radius:10px}
-  .card h2{font-size:17px}
-  .keys{display:none}
-  .presets button{flex:1 1 auto}
-  .gapCtl input{width:120px}
-  .crop{grid-template-columns:1fr}
-  #list{grid-template-columns:1fr}
-  .modeRow label{flex-basis:100%}
-  .showRow .chip span{min-height:34px;font-size:13px}
-  .mbox{padding:12px}
-}
-@media(hover:none){ .keys{display:none} }
+@media(max-width:600px){ .modeRow label{flex-basis:100%} .showRow .chip span{min-height:34px;font-size:13px} .cliGrp .row>button{flex:1 1 auto} }
 .aiTag{display:inline-block;background:var(--acc);color:#fff;font-size:15px;padding:2px 8px;border-radius:6px;vertical-align:middle}
 input[type=password],input[type=number]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 input[type=password]{flex:1 1 240px}
@@ -191,8 +223,9 @@ table.ai tr.un td{color:var(--mute);background:#fbfbf9}
 <body>
 <header>
   <div>
-    <h1>유튜브 악보 캡처 <span class="aiTag">AI</span> <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v1.9</span></h1>
+    <h1>유튜브 악보 캡처 <span class="aiTag">AI</span> <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">AI v2.0</span></h1>
     <p>반복 구간까지 전부 캡처한 뒤, Claude·ChatGPT가 곡 구조를 읽어 도돌이표 악보로 정리해요.</p>
+    <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a><a href="../" title="AI 기능이 없는 원래 버전">기본(AI 없음)</a></nav>
   </div>
   <div class="proj">
     <span id="projName" class="pname">새 프로젝트</span>
@@ -218,7 +251,7 @@ table.ai tr.un td{color:var(--mute);background:#fbfbf9}
     <input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="재생 위치">
     <span id="tDur">0:00</span>
   </div>
-  <label class="opt" style="font-size:13px;color:var(--mute);margin-top:4px"><input type="checkbox" id="direct"> 유튜브 화면 직접 조작 (보통은 꺼 두세요. 켜면 유튜브 버튼이 캡처에 찍힐 수 있어요)</label>
+  <label class="opt" id="directRow" style="font-size:13px;color:var(--mute);margin-top:4px"><input type="checkbox" id="direct"> 유튜브 화면 직접 조작 (보통은 꺼 두세요. 켜면 유튜브 버튼이 캡처에 찍힐 수 있어요)</label>
   <div class="ctrl">
     <button id="pBack" disabled aria-label="5초 뒤로">« 5초</button>
     <button class="pri" id="pPlay" disabled style="min-width:104px">▶ 재생</button>
@@ -236,16 +269,28 @@ table.ai tr.un td{color:var(--mute);background:#fbfbf9}
 
 <main>
 <section class="card">
-  <h2><span class="num">1</span>영상 열기</h2>
-  <div class="row" style="margin-top:8px">
+  <h2><span class="num">1</span><span id="s1Title">영상 열기</span></h2>
+  <div class="row" style="margin-top:8px" id="ytRow">
     <input type="text" id="ytUrl" placeholder="https://youtu.be/..." autocomplete="off">
     <button class="pri" id="ytLoad">앱에서 재생</button>
   </div>
   <div class="row" style="margin-top:10px">
-    <label class="btn" for="fileIn">영상 파일 열기</label>
+    <label class="btn" for="fileIn" id="fileInBtn">영상 파일 열기</label>
     <input type="file" id="fileIn" accept="video/*" hidden>
-    <span style="font-size:13px;color:var(--mute)">내려받은 영상이 있으면 파일로도 돼요.</span>
+    <span style="font-size:13px;color:var(--mute)" id="fileInNote">내려받은 영상이 있으면 파일로도 돼요.</span>
   </div>
+  <div class="mguide" id="mGuide" hidden>
+    <b>아이폰·아이패드에서 쓰는 법</b>
+    <ol>
+      <li>유튜브 앱에서 영상을 <b>가로 전체 화면</b>으로 틀어 두세요.</li>
+      <li>제어 센터의 <b>화면 기록 ◉</b>을 켜고 곡이 끝날 때까지 재생한 뒤 기록을 멈춰요. 녹화 영상은 사진 앱에 저장돼요.</li>
+      <li>여기서 <b>녹화 영상 열기</b>를 눌러 방금 녹화한 영상을 고르세요.</li>
+      <li>빨간 박스를 악보에 맞추고 <b>▶ 재생하면서 자동 캡처</b>를 누르면 끝!</li>
+    </ol>
+    <p>아이폰 사파리는 웹페이지가 화면을 직접 캡처하는 기능을 지원하지 않아서, 녹화 영상을 쓰는 방식이에요. PC에서 저장한 프로젝트 파일(.drumsheet)도 열어서 확인·인쇄할 수 있어요.</p>
+    <p id="mLinkP"><a href="mobile.html" style="font-weight:700">→ 모바일 전용 화면으로 열기</a></p>
+  </div>
+  <div id="mSlot"></div>
   <div class="warn" id="fileWarn" hidden>
     <b>지금은 HTML 파일을 직접 열어서 유튜브가 “오류 153”으로 재생을 막아요.</b><br>
     이 창을 닫고 <b>유튜브 악보 캡처 AI 앱</b>(Windows는 .exe, Mac은 응용 프로그램 폴더의 앱)을 실행하거나, 웹 주소(GitHub Pages)로 여세요. 주소가 <code>http://localhost</code> 또는 <code>https://</code>로 시작하면 정상이에요.
@@ -261,25 +306,10 @@ table.ai tr.un td{color:var(--mute);background:#fbfbf9}
 <section class="card">
   <h2><span class="num">2</span>악보 영역 지정 & 캡처</h2>
   <p class="hint" id="capHint">앱에서 재생 중이면 <b>앱 화면 캡처 연결</b>을 누르고 크롬 창에서 <b>“이 탭”</b>을 공유하세요. 플레이어 부분만 자동으로 잡혀요.</p>
-  <div class="row" id="pcCapRow">
+  <div class="row">
     <button class="rec" id="btnSelf">● 앱 화면 캡처 연결</button>
     <button id="btnTab">다른 탭 캡처</button>
-    <label class="btn" for="photoIn">🖼 스크린샷으로 만들기</label>
   </div>
-  <div id="mobileCap" hidden>
-    <p class="mobNote">📱 휴대폰 브라우저는 화면을 직접 캡처할 수 없어요. 아래 두 방법 중 하나로 하세요.</p>
-    <div class="mobWays">
-      <label class="mobWay" for="fileIn">
-        <b>🎬 화면 녹화 영상 넣기 <span class="tag">추천</span></b>
-        <span>유튜브를 재생하면서 휴대폰 <b>화면 녹화</b>를 켜 두었다가, 녹화된 영상을 고르세요. 앱이 영상을 훑어 악보 줄을 자동으로 모아요.</span>
-      </label>
-      <label class="mobWay" for="photoIn">
-        <b>🖼 스크린샷 여러 장 넣기</b>
-        <span>악보가 바뀔 때마다 <b>스크린샷</b>을 찍어 두었다가, 한꺼번에 고르세요. 찍은 순서대로 들어가요.</span>
-      </label>
-    </div>
-  </div>
-  <input type="file" id="photoIn" accept="image/*" multiple hidden>
   <div id="srcPanel" hidden>
     <div class="stage"><canvas id="preview"></canvas></div>
     <div class="crop">
@@ -296,12 +326,8 @@ table.ai tr.un td{color:var(--mute);background:#fbfbf9}
       <button class="rec" id="btnAuto">● 자동 캡처 시작</button>
       <button id="btnScan" hidden>영상 빠르게 분석</button>
       <button id="btnSnap">지금 한 장 캡처</button>
-      <span id="photoNav" class="row" hidden style="gap:6px">
-        <button id="phPrev" aria-label="이전 사진">◀</button><output id="phPos" style="min-width:4.5em;text-align:center;font-variant-numeric:tabular-nums"></output><button id="phNext" aria-label="다음 사진">▶</button>
-        <button class="rec" id="phAddAll">사진 모두 잘라 넣기</button>
-      </span>
-      <label class="opt" id="sensWrap">변화 감도
-        <input type="range" id="sens" min="3" max="30" value="10" style="width:120px">
+      <label class="opt">변화 감도
+        <input type="range" id="sens" min="3" max="30" value="5" style="width:120px">
         <span id="sensV" style="font-size:13px;color:var(--mute)"></span>
       </label>
     </div>
@@ -544,6 +570,33 @@ const esc = s => String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','
 const fmt = s => { s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
 const setStatus = html => { $('status').innerHTML = html; };
 const fileV = $('fileV');
+let previewT=-1; // 영상을 열 때 미리보기로 맞춰 둔 위치
+/* 아이폰·아이패드처럼 화면 캡처를 못 하는 기기 */
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const isMobilePage = document.documentElement.classList.contains('mobile');
+const IS_MOBILE = isIOS || isMobilePage || /Android/i.test(navigator.userAgent);
+
+const canCapture = !isMobilePage && !isIOS && !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+if(!canCapture){
+  document.documentElement.classList.add('nocap');
+  $('mGuide').hidden=false;
+  $('fileInBtn').textContent='녹화 영상 열기';
+  $('fileInBtn').classList.add('primaryish');
+  $('fileInNote').textContent='화면 기록으로 녹화한 유튜브 영상을 고르세요.';
+  $('capHint').innerHTML='녹화 영상을 열면 여기에 화면이 나와요. 빨간 박스를 악보에 맞추고 <b>영상 빠르게 분석</b>을 누르세요.';
+  $('btnSelf').hidden=true; $('btnTab').hidden=true;
+}
+$(isMobilePage?'swM':'swPC').setAttribute('aria-current','page');
+if(isMobilePage){
+  // 모바일 전용 화면: 녹화 영상 하나로 끝까지 — 유튜브 재생·PC 캡처 기능은 숨김
+  $('mSlot').appendChild(document.querySelector('.playerCol'));
+  $('s1Title').textContent='녹화 영상 열기';
+  $('mLinkP').hidden=true;
+  $('ph').textContent='녹화 영상을 열면 여기에 나와요';
+  $('pjFile').removeAttribute('accept');
+}
+if(isIOS) $('pjFile').removeAttribute('accept'); // .drumsheet 파일이 회색으로 막히지 않게
+if(!/^(file:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)) $('fileHelp').hidden=true; // 실행 파일 안내는 PC 로컬용
 const capV = document.createElement('video'); capV.muted=true; capV.playsInline=true;
 
 let pk=null;            // 플레이어 종류: 'yt' | 'file'
@@ -555,21 +608,21 @@ let caps=[], seq=0, running=false, timer=null, prevSig=null, lastSig=null, stabl
 let ai=null;            // AI 분석 결과 {provider,model,summary,raw,items:[{ids,section,label,rs,re,times,ending,note,marked}],unused:[{id,reason}]}
 
 if(location.protocol==='file:') $('fileWarn').hidden=false;
-// 휴대폰·태블릿: 화면 캡처(getDisplayMedia)가 안 되니 다른 방법을 보여 줘요
-const IS_MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const CAN_SCREEN=!IS_MOBILE&&!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
-if(!CAN_SCREEN){
-  $('pcCapRow').hidden=true; $('mobileCap').hidden=false;
-  $('capHint').innerHTML='악보가 나오는 유튜브 영상을 <b>화면 녹화</b>하거나 <b>스크린샷</b>으로 찍어서 넣으면 돼요.';
-  $('pjFile').removeAttribute('accept'); // 휴대폰에선 .drumsheet 확장자를 못 고르는 경우가 있어서
-}
-if(IS_MOBILE) $('direct').checked=true; // 휴대폰: 유튜브 화면을 직접 눌러야 재생돼요
 
 /* ================= 플레이어 ================= */
+function ytHelp(text){
+  return /github\.io/.test(text||'') ? '이 사이트 주소가 들어갔어요. 유튜브 영상 주소를 넣어 주세요 (유튜브 앱 → 공유 → 링크 복사)'
+       : !(text||'').trim() ? '유튜브 영상 주소를 넣어 주세요 (유튜브 앱 → 공유 → 링크 복사)'
+       : '유튜브 영상 주소가 아니에요. 예: https://youtu.be/… 형태의 링크를 넣어 주세요';
+}
 function parseYT(url){
   url=(url||'').trim();
+  // 공유 문구 속에 섞인 링크도 찾아요 (youtu.be/…, watch?v=…, shorts/…, m.youtube.com 등)
+  const any=url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/i);
+  if(any) return any[1];
   try{
     const u=new URL(url);
+    if(!/youtu\.?be/.test(u.hostname)) return null;
     if(u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('/')[0];
     if(u.searchParams.get('v')) return u.searchParams.get('v');
     const m=u.pathname.match(/\/(embed|shorts|live)\/([\w-]{6,})/); if(m) return m[2];
@@ -595,7 +648,7 @@ function showBox(kind){
 }
 $('ytLoad').onclick = async () => {
   const id=parseYT($('ytUrl').value);
-  if(!id){ toast('유튜브 링크를 확인해 주세요 (예: https://youtu.be/…)'); return; }
+  if(!id){ toast(ytHelp($('ytUrl').value)); $('ytUrl').focus(); return; }
   toast('유튜브 플레이어를 불러오는 중…');
   try{ await Promise.race([loadAPI(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),12000))]); }
   catch(e){ apiP=null; toast(IS_MOBILE?'유튜브 플레이어를 불러오지 못했어요. Safari 콘텐츠 차단기(광고 차단 앱)를 끄거나 인터넷 연결을 확인하세요.':'유튜브 플레이어를 불러오지 못했어요. 인터넷 연결을 확인하세요.'); return; }
@@ -620,7 +673,7 @@ function ytErr(code){
   else { w.textContent = location.protocol==='file:' ? '오류가 났어요. 1단계의 안내대로 “실행하기” 파일로 열어 주세요.' : '플레이어 오류('+code+')가 났어요. 1단계 아래 안내를 확인해 주세요.'; $('fileHelp').open=true; }
 }
 const P={
-  play(){ pk==='yt'?yt.playVideo():fileV.play(); },
+  play(){ if(pk==='yt') yt.playVideo(); else { fileV.muted=false; fileV.play(); } },
   pause(){ pk==='yt'?yt.pauseVideo():fileV.pause(); },
   playing(){ return pk==='yt' ? (yt.getPlayerState&&yt.getPlayerState()===1) : !fileV.paused; },
   time(){ return pk==='yt' ? yt.getCurrentTime() : fileV.currentTime; },
@@ -641,6 +694,7 @@ function updRate(){
   $('presets').querySelectorAll('button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.r-r)<.001));
 }
 function updPlay(){ if(pk) $('pPlay').textContent = P.playing() ? '⏸ 멈춤' : '▶ 재생'; }
+fileV.addEventListener('ended',()=>{ if(running&&mode==='file'){ stopAuto(); setStatus('영상 끝 · '+caps.length+'장 저장됨'+(skipped?' · 반복 구간 '+skipped+'번 건너뜀':'')); } });
 fileV.addEventListener('play',updPlay); fileV.addEventListener('pause',updPlay); fileV.addEventListener('ratechange',updRate);
 const toggle=()=>{ if(!pk) return; P.playing()?P.pause():P.play(); };
 $('pPlay').onclick=toggle;
@@ -679,7 +733,7 @@ document.addEventListener('keydown',e=>{
 
 /* ================= 캡처 소스 ================= */
 function resetSource(){
-  stopAuto(); photos=[]; $('photoNav').hidden=true;
+  stopAuto();
   if(capV.srcObject){ capV.srcObject.getTracks().forEach(t=>t.stop()); capV.srcObject=null; }
   mode=null; src=null; $('srcPanel').hidden=true;
 }
@@ -704,82 +758,26 @@ $('fileIn').onchange = e => {
   if(pk==='yt'&&yt&&yt.pauseVideo) yt.pauseVideo();
   resetSource();
   if(fileV.src) URL.revokeObjectURL(fileV.src);
-  // 아이폰 Safari는 그냥 두면 영상 정보를 안 불러와서 직접 불러오게 해요
-  fileV.preload='auto'; fileV.muted=true; fileV.playsInline=true; fileV.setAttribute('playsinline','');
+  fileV.muted=true; fileV.preload='auto'; fileV.playsInline=true; fileV.setAttribute('playsinline','');
   fileV.src=URL.createObjectURL(f);
-  showBox('file'); toast('영상을 여는 중…');
-  let opened=false;
-  const go=()=>{
-    if(opened||!(fileV.duration>0)||!fileV.videoWidth) return; opened=true;
-    fileV.currentTime=Math.min(10,fileV.duration/3); mode='file'; src=fileV; updRate(); updPlay(); ready();
-    toast('영상을 열었어요 · 2단계에서 빨간 박스를 맞추세요');
-  };
-  fileV.onloadedmetadata=go; fileV.onloadeddata=go; fileV.oncanplay=go; fileV.ondurationchange=go;
-  fileV.onerror=()=>{ if(!opened) toast('이 영상을 열 수 없어요 (오류 '+(fileV.error?fileV.error.code:'?')+'). 다른 영상으로 해 보세요.'); };
+  // 열리는 중 / 못 열 때 알려주기 (예전엔 아무 반응이 없었음)
+  const note=$('fileInNote'); note.textContent='영상을 여는 중이에요…'; note.style.color='var(--acc)';
+  clearTimeout(fileV._t);
+  fileV._t=setTimeout(()=>{ if(mode!=='file'){ note.innerHTML='<b>영상을 열지 못했어요.</b> Claude 앱 안의 파일 미리보기에서는 영상 처리가 막혀 있을 수 있어요. 사파리에서 사이트 주소로 열어 주세요.'; } },10000);
+  fileV.onerror=()=>{ clearTimeout(fileV._t); note.innerHTML='<b>이 영상을 열 수 없어요</b> (오류 '+(fileV.error?fileV.error.code:'?')+'). 사파리에서 사이트 주소로 열어 주세요.'; };
+  fileV.onloadedmetadata=()=>{ clearTimeout(fileV._t); note.style.color=''; note.textContent='영상이 열렸어요. 아래 2단계에서 빨간 박스를 맞추고 ▶ 재생하면서 자동 캡처를 누르세요.'; showBox('file'); let done=false; const go=()=>{ if(done) return; done=true; document.documentElement.classList.add('hasvid'); fileV.currentTime=previewT=Math.min(10,fileV.duration/3); mode='file'; src=fileV; updRate(); updPlay(); ready(); }; if(isIOS){ setTimeout(go,2000); fileV.play().then(()=>{ fileV.pause(); go(); }).catch(go); } else go(); };
   fileV.load();
-  setTimeout(()=>{ if(!opened){ fileV.play().then(()=>{ fileV.pause(); go(); }).catch(()=>toast('영상 아래 ▶ 재생을 한 번 눌러 주세요')); } },1500);
   $('title').value=f.name.replace(/\.[^.]+$/,'');
   e.target.value='';
 };
 
-/* 스크린샷 여러 장: 첫 장에서 빨간 박스를 맞추면 모든 장을 같은 위치로 잘라 넣어요 */
-let photos=[], phIdx=0;
-const phCanvas=document.createElement('canvas');
-function showPhoto(i,keep){
-  phIdx=Math.max(0,Math.min(photos.length-1,i));
-  const im=photos[phIdx].img;
-  phCanvas.width=im.naturalWidth; phCanvas.height=im.naturalHeight;
-  phCanvas.getContext('2d').drawImage(im,0,0);
-  phCanvas.videoWidth=phCanvas.width; phCanvas.videoHeight=phCanvas.height; // 영상처럼 다루기
-  $('phPos').textContent=(phIdx+1)+' / '+photos.length;
-  $('phPrev').disabled=phIdx===0; $('phNext').disabled=phIdx===photos.length-1;
-  if(!keep) lastSig=null; drawPreview();
-}
-$('photoIn').onchange=async e=>{
-  const fs=[...e.target.files].filter(f=>f.type.startsWith('image/')); e.target.value='';
-  if(!fs.length) return;
-  fs.sort((a,b)=>(a.lastModified-b.lastModified)||a.name.localeCompare(b.name,undefined,{numeric:true}));
-  toast('사진 '+fs.length+'장을 불러오는 중…');
-  const list=[];
-  for(const f of fs){
-    const url=URL.createObjectURL(f);
-    try{ list.push({img:await loadImg(url),name:f.name}); }catch(err){ /* 못 읽는 사진(HEIC 등)은 건너뛰기 */ }
-  }
-  if(!list.length){ toast('사진을 읽지 못했어요. JPG·PNG 스크린샷을 골라 주세요'); return; }
-  resetSource(); photos=list; mode='photo'; src=phCanvas;
-  if(crop.y>.6&&crop.h<.4&&list[0].img.naturalHeight>list[0].img.naturalWidth) toast('세로 화면 스크린샷이면 빨간 박스를 악보 위치로 옮겨 주세요');
-  $('photoNav').hidden=false; showPhoto(0); ready();
-  if(list.length<fs.length) toast((fs.length-list.length)+'장은 읽지 못해 뺐어요 (HEIC는 JPG로 바꿔 주세요)');
-};
-$('phPrev').onclick=()=>showPhoto(phIdx-1);
-$('phNext').onclick=()=>showPhoto(phIdx+1);
-$('phAddAll').onclick=async()=>{
-  if(!photos.length) return;
-  let added=0, same=0, skip=0, prev=null;
-  for(let i=0;i<photos.length;i++){
-    showPhoto(i,true);
-    const s=sig();
-    if(spread(s)<=6){ skip++; continue; }                         // 악보 없는 빈 화면
-    const g=grab(), r=repSig(g);
-    if(prev && inkDiff(r,prev)<.03){ same++; continue; }           // 연달아 찍힌 똑같은 장면(실수로 두 번)만
-    if($('skipRep').checked){ const nb=nearest(r,-1); if(nb.i>=0&&nb.d<+$('repTh').value){ same++; prev=r; continue; } }
-    addCap(g,null); prev=r; added++;
-    if(i%5===4) await new Promise(r=>setTimeout(r,0));
-  }
-  showPhoto(0);
-  setStatus('사진 '+photos.length+'장 중 <b>'+added+'장</b>을 넣었어요'+(same?' · 바로 앞과 같은 장면 '+same+'장 건너뜀':'')+(skip?' · 빈 화면 '+skip+'장 건너뜀':'')+' · 3단계에서 확인하세요');
-  toast(added+'장을 넣었어요');
-};
-
 function ready(){
   $('srcPanel').hidden=false;
+  if(isMobilePage) setTimeout(()=>$('srcPanel').scrollIntoView({behavior:'smooth',block:'start'}),300);
   $('btnScan').hidden = mode!=='file';
-  const ph=mode==='photo';
-  $('btnAuto').hidden=ph; $('sensWrap').hidden=ph;
-  $('btnSnap').textContent = ph ? '이 사진만 넣기' : '지금 한 장 캡처';
-  if(ph){ setStatus('빨간 박스를 악보 부분에 맞춘 뒤 <b>사진 모두 잘라 넣기</b>를 누르세요. ◀ ▶로 다른 사진에서도 박스가 맞는지 확인할 수 있어요.'); startPreview(); return; }
+  $('btnAuto').textContent = mode==='file' ? '▶ 재생하면서 자동 캡처' : '● 자동 캡처 시작';
   setStatus(mode==='file'
-    ? (IS_MOBILE ? '빨간 박스를 악보 부분에 맞춘 뒤 <b>영상 빠르게 분석</b>을 누르세요. 화면 녹화 영상이면 악보 위치가 PC와 다를 수 있어요.' : '빨간 박스를 악보에 맞춘 뒤 <b>영상 빠르게 분석</b>(재생 없이 훑기) 또는 <b>자동 캡처 시작</b>(재생하면서) 중 하나를 쓰세요.')
+    ? '빨간 박스를 악보에 맞춘 뒤 <b>▶ 재생하면서 자동 캡처</b>를 누르세요. 영상이 끝나면 저절로 멈춰요. 재생 없이 빠르게 훑으려면 <b>영상 빠르게 분석</b>을 쓰세요.'
     : (mode==='self' ? '빨간 박스를 악보에 맞추고 <b>자동 캡처 시작</b>을 누른 뒤 <b>▶ 재생</b>을 누르세요. 멈추기를 누르면 영상도 같이 멈춰요.' : '빨간 박스를 악보에 맞추고 <b>자동 캡처 시작</b>을 누른 뒤 유튜브 탭에서 영상을 재생하세요.'));
   startPreview();
 }
@@ -832,13 +830,15 @@ pv.addEventListener('pointermove',e=>{
 });
 pv.addEventListener('pointerup',()=>{ if(drag){ drag=null; lastSig=null; saveCrop(); } });
 
-const DEF={x:0,y:.68,w:1,h:.32};
+const DEF= isMobilePage ? {x:.09,y:.765,w:.82,h:.235} : {x:0,y:.68,w:1,h:.32}; // 모바일: 가로 전체 화면 녹화의 하단 악보
+const CROP_KEY= isMobilePage ? 'dsc-crop-m' : 'dsc-crop';
+if(isMobilePage){ crop={...DEF}; $('cReset').textContent='기본값으로'; }
 const r1=v=>Math.round(v*1000)/10;
 function syncCrop(){
   const v={cT:crop.y,cB:crop.y+crop.h,cL:crop.x,cR:crop.x+crop.w};
   for(const k in v){ $(k).value=r1(v[k]); $(k+'v').textContent=r1(v[k])+'%'; }
 }
-function saveCrop(){ try{ localStorage.setItem('dsc-crop',JSON.stringify(crop)); }catch(e){} }
+function saveCrop(){ try{ localStorage.setItem(CROP_KEY,JSON.stringify(crop)); }catch(e){} }
 function fromSliders(changed){
   let t=+$('cT').value, b=+$('cB').value, l=+$('cL').value, r=+$('cR').value;
   if(b<t+2){ if(changed==='cT') t=b-2; else b=t+2; }
@@ -848,7 +848,7 @@ function fromSliders(changed){
 }
 ['cT','cB','cL','cR'].forEach(k=>$(k).addEventListener('input',()=>fromSliders(k)));
 $('cReset').onclick=()=>{ crop={...DEF}; syncCrop(); lastSig=null; saveCrop(); };
-try{ const s=JSON.parse(localStorage.getItem('dsc-crop')); if(s&&s.w>0&&s.h>0) crop=s; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem(CROP_KEY)); if(s&&s.w>0&&s.h>0) crop=s; }catch(e){}
 syncCrop();
 
 /* ================= 변화 감지 ================= */
@@ -858,12 +858,12 @@ const sx=sc.getContext('2d',{willReadFrequently:true});
 function sig(){
   const r=cropPx(); sx.drawImage(src,r.x,r.y,r.w,r.h,0,0,SW,SH);
   const d=sx.getImageData(0,0,SW,SH).data, a=new Uint8Array(SW*SH);
-  for(let i=0;i<a.length;i++) a[i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)|0;
+  for(let i=0;i<a.length;i++){ const R=d[i*4],G=d[i*4+1],B=d[i*4+2], mx=Math.max(R,G,B); a[i]= mx-Math.min(R,G,B)>25 ? mx : (R*.299+G*.587+B*.114)|0; } // 색 있는 재생 커서는 무시
   return a;
 }
 const diff=(a,b)=>{ let s=0; for(let i=0;i<a.length;i++) s+=Math.abs(a[i]-b[i]); return s/a.length; };
 function spread(a){ let m=0; for(const v of a) m+=v; m/=a.length; let s=0; for(const v of a) s+=(v-m)**2; return Math.sqrt(s/a.length); }
-function grab(){ const r=cropPx(); const c=document.createElement('canvas'); c.width=r.w; c.height=r.h; c.getContext('2d').drawImage(src,r.x,r.y,r.w,r.h,0,0,r.w,r.h); return c; }
+function grab(){ const r=cropPx(), k=Math.min(1,2000/r.w); const c=document.createElement('canvas'); c.width=Math.round(r.w*k); c.height=Math.max(1,Math.round(r.h*k)); const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height); return c; }
 /* 반복 구간 판정용 지문
    - 작게 줄여서 비교 → 유튜브 화질이 바뀌어 흐려져도 같은 악보로 봐요
    - 색 있는 부분(파란 재생 커서, 분홍 Next 상자 등)은 그 둘레 상자째 비교에서 빼요
@@ -927,7 +927,7 @@ function step(t,need){
     addCap(g,t); lastSig=s;
   }
 }
-$('sens').oninput=()=>{ const v=+$('sens').value; $('sensV').textContent = v<=6?'민감':v>=18?'둔감':'보통'; };
+$('sens').oninput=()=>{ const v=+$('sens').value; $('sensV').textContent = v<=3?'민감':v>=12?'둔감':'보통'; };
 $('sens').oninput();
 
 const curTime=()=>{ try{ return pk?P.time():null; }catch(e){ return null; } };
@@ -935,8 +935,9 @@ $('btnAuto').onclick=()=>{
   if(running){ stopAuto(); pauseVideo(); return; }
   running=true; prevSig=null; stable=0; lastSig=null; skipped=0;
   $('btnAuto').textContent='■ 캡처 멈추기'; $('btnScan').disabled=true;
-  // 자동 재생은 하지 않아요 — 준비되면 직접 ▶ 재생을 눌러 주세요
-  if(mode==='tab') toast('유튜브 탭에서 영상을 재생해 주세요');
+  // 녹화·영상 파일은 바로 재생하면서 캡처, 유튜브는 직접 ▶ 재생
+  if(mode==='file'){ if(Math.abs(fileV.currentTime-previewT)<0.05||fileV.ended) fileV.currentTime=0; try{ P.play(); }catch(e){} toast('영상을 처음부터 재생하면서 캡처해요'); }
+  else if(mode==='tab') toast('유튜브 탭에서 영상을 재생해 주세요');
   else toast('캡처 준비 완료 · ▶ 재생을 눌러 영상을 시작하세요');
   timer=setInterval(()=>{
     if(mode!=='tab' && pk && !P.playing()){ stable=0; prevSig=null; setStatus('<b>⏸ 일시정지</b> · 멈춘 동안은 캡처하지 않아요 (유튜브 추천 영상 화면 방지) · '+caps.length+'장 저장됨'); return; }
@@ -951,7 +952,7 @@ function pauseVideo(){
 function stopAuto(){
   if(!running) return;
   running=false; clearInterval(timer); timer=null;
-  $('btnAuto').textContent='● 자동 캡처 시작'; $('btnScan').disabled=false; $('btnScan').textContent='영상 빠르게 분석';
+  $('btnAuto').textContent= mode==='file' ? '▶ 재생하면서 자동 캡처' : '● 자동 캡처 시작'; $('btnScan').disabled=false; $('btnScan').textContent='영상 빠르게 분석';
   $('barWrap').hidden=true;
   setStatus('멈췄어요 · '+caps.length+'장 저장됨'+(skipped?' · 반복 구간 '+skipped+'번 건너뜀':''));
 }
@@ -971,7 +972,7 @@ $('btnScan').onclick=async()=>{
 };
 $('btnSnap').onclick=()=>{
   if(!src||!src.videoWidth){ toast('먼저 캡처를 연결하세요'); return; }
-  addCap(grab(), (mode==='tab'||mode==='photo')?null:curTime()); lastSig=sig();
+  addCap(grab(), mode==='tab'?null:curTime()); lastSig=sig();
 };
 
 /* ================= 캡처 목록 ================= */
@@ -1246,7 +1247,7 @@ function build(quiet){
     // 줄마다 지우기 버튼
     pg.insertAdjacentHTML('beforeend',items.map(it=>{
       const pad=8;
-      return `<div class="ln" style="left:${(it.x-pad)/PW*100}%;top:${(it.y-pad)/PH*100}%;width:${(it.w+2*pad)/PW*100}%;height:${(it.h+2*pad)/PH*100}%"><button data-ci="${it.ci}"${it.item!=null?` data-item="${it.item}"`:''} aria-label="#${it.ci+1} 줄 지우기">✕ 이 줄 지우기</button></div>`;
+      return `<div class="ln" style="left:${(it.x-pad)/PW*100}%;top:${(it.y-pad)/PH*100}%;width:${(it.w+2*pad)/PW*100}%;height:${(it.h+2*pad)/PH*100}%"><button data-ci="${it.ci}"${it.item!=null?` data-item="${it.item}"`:''} aria-label="#${it.ci+1} 줄 지우기">✕<span class="t"> 이 줄 지우기</span></button></div>`;
     }).join(''));
     $('pages').appendChild(pg); pageCanvases.push(c);
   });
@@ -1323,6 +1324,49 @@ $('pages').addEventListener('click',e=>{
   toast('그 줄을 지웠어요 · ↶ 지운 줄 되돌리기로 살릴 수 있어요');
 });
 $('btnSheetUndo').onclick=()=>undoDel();
+if($('ytPaste')) $('ytPaste').onclick=async()=>{
+  try{ const t=await navigator.clipboard.readText(); if(t){ $('ytUrl').value=t.trim(); const id=parseYT(t); toast(id?'유튜브 주소를 넣었어요':ytHelp(t)); } else toast('복사된 내용이 없어요'); }
+  catch(e){ $('ytUrl').focus(); toast('주소 칸을 길게 눌러 붙여넣기 해 주세요'); }
+};
+/* 모바일: 유튜브 주소 → 유튜브 앱으로 열기 (아이폰은 웹페이지가 화면을 캡처할 수 없어서, 앱에서 재생하며 화면 기록) */
+if(isMobilePage){
+  $('ytLoad').textContent='유튜브 앱에서 열기';
+  $('ytUrl').placeholder='유튜브 주소 붙여넣기';
+  $('ytLoad').onclick=()=>{
+    const id=parseYT($('ytUrl').value);
+    if(!id){ toast(ytHelp($('ytUrl').value)); $('ytUrl').focus(); return; }
+    markDirty();
+    fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))
+      .then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.title&&!$('title').value.trim()) $('title').value=j.title; }).catch(()=>{});
+    const web='https://www.youtube.com/watch?v='+id;
+    if(isIOS){
+      // 유튜브 앱을 먼저 열고, 앱이 없으면 웹으로
+      let left=false; const onHide=()=>{ left=true; }; document.addEventListener('visibilitychange',onHide,{once:true});
+      location.href='youtube://www.youtube.com/watch?v='+id;
+      setTimeout(()=>{ if(!left&&!document.hidden) location.href=web; },1500);
+    } else { window.open(web,'_blank'); }
+    toast('유튜브에서 화면 기록 후 돌아와 “녹화 영상 열기”를 누르세요');
+  };
+}
+/* 모바일: 슬라이더 대신 − / + 버튼 (길게 누르면 계속 바뀜) */
+if(isMobilePage){
+  const STEP={cT:.5,cB:.5,cL:.5,cR:.5};
+  document.querySelectorAll('input[type=range]').forEach(inp=>{
+    if(inp.id==='seek') return;
+    const st=STEP[inp.id]||+inp.step||1;
+    const mk=(sign,label)=>{ const b=document.createElement('button'); b.type='button'; b.className='stepBtn'; b.textContent=label; b.setAttribute('aria-label',(sign>0?'늘리기':'줄이기'));
+      const bump=()=>{ const v=Math.min(+inp.max,Math.max(+inp.min,Math.round((+inp.value+sign*st)*100)/100)); if(v!==+inp.value){ inp.value=v; inp.dispatchEvent(new Event('input',{bubbles:true})); } };
+      let t1=null,t2=null; const stop=()=>{ clearTimeout(t1); clearInterval(t2); if(t1!==null) inp.dispatchEvent(new Event('change',{bubbles:true})); t1=null; };
+      b.addEventListener('pointerdown',e=>{ e.preventDefault(); bump(); t1=setTimeout(()=>{ t2=setInterval(bump,70); },400); });
+      ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+      b.addEventListener('click',e=>e.preventDefault());
+      return b; };
+    inp.classList.add('asStepper');
+    const minus=mk(-1,'−'), plus=mk(1,'+');
+    inp.after(plus); inp.before(minus);
+  });
+}
+if(matchMedia('(hover:none)').matches) $('sheetHint').innerHTML='필요 없는 줄의 빨간 <b>✕</b>를 누르면 그 줄을 빼고 바로 다시 정리돼요. 잘못 지웠으면 <b>↶ 지운 줄 되돌리기</b>를 누르세요.';
 // 줄 간격·한 줄 크기를 바꾸면 만든 악보에 바로 반영
 let liveT=null;
 const liveRebuild=()=>{ clearTimeout(liveT); liveT=setTimeout(()=>{ if(pageCanvases.length) rebuildSheet(); },120); };
