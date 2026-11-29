@@ -167,9 +167,9 @@ header{padding-top:max(16px,env(safe-area-inset-top))}
 <body>
 <header>
   <div>
-    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v3.1</span></h1>
+    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v2.6</span></h1>
     <p>유튜브 영상을 앱에서 재생하면서 화면 속 악보만 모아 A4 악보로 만들어요.</p>
-    <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./?pc=1">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a></nav>
+    <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a></nav>
   </div>
   <div class="proj">
     <span id="projName" class="pname">새 프로젝트</span>
@@ -216,7 +216,6 @@ header{padding-top:max(16px,env(safe-area-inset-top))}
   <h2><span class="num">1</span><span id="s1Title">영상 열기</span></h2>
   <div class="row" style="margin-top:8px" id="ytRow">
     <input type="text" id="ytUrl" placeholder="https://youtu.be/..." autocomplete="off">
-    <button id="ytPaste" type="button">📋 붙여넣기</button>
     <button class="pri" id="ytLoad">앱에서 재생</button>
   </div>
   <div class="row" style="margin-top:10px">
@@ -277,9 +276,9 @@ header{padding-top:max(16px,env(safe-area-inset-top))}
       </label>
     </div>
     <div class="row" style="margin-top:8px">
-      <label class="opt"><input type="checkbox" id="skipRep"> 반복 구간(도돌이표)은 다시 찍지 않기</label>
+      <label class="opt"><input type="checkbox" id="skipRep" checked> 반복 구간(도돌이표)은 다시 찍지 않기</label>
       <label class="opt">판정
-        <select id="repTh"><option value="0.3">엄격 (가사가 달라도 찍음 · 화질이 흔들리면 반복이 찍힐 수 있음)</option><option value="0.5">보통 (음표가 같으면 반복으로 봄)</option><option value="0.65" selected>느슨</option></select>
+        <select id="repTh"><option value="0.3">엄격 (가사가 달라도 찍음 · 화질이 흔들리면 반복이 찍힐 수 있음)</option><option value="0.5" selected>보통 (음표가 같으면 반복으로 봄)</option><option value="0.65">느슨</option></select>
       </label>
     </div>
     <p class="status" id="status"></p>
@@ -387,7 +386,7 @@ let previewT=-1; // 영상을 열 때 미리보기로 맞춰 둔 위치
 /* 아이폰·아이패드처럼 화면 캡처를 못 하는 기기 */
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const isMobilePage = document.documentElement.classList.contains('mobile');
-if(!isMobilePage && isIOS && !/[?&]pc=1/.test(location.search) && /^https?:/.test(location.protocol)){ location.replace('mobile.html'); }
+
 const canCapture = !isMobilePage && !isIOS && !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
 if(!canCapture){
   document.documentElement.classList.add('nocap');
@@ -1084,7 +1083,7 @@ $('pages').addEventListener('click',e=>{
   toast('그 줄을 지웠어요 · ↶ 지운 줄 되돌리기로 살릴 수 있어요');
 });
 $('btnSheetUndo').onclick=()=>undoDel();
-$('ytPaste').onclick=async()=>{
+if($('ytPaste')) $('ytPaste').onclick=async()=>{
   try{ const t=await navigator.clipboard.readText(); if(t){ $('ytUrl').value=t.trim(); const id=parseYT(t); toast(id?'유튜브 주소를 넣었어요':ytHelp(t)); } else toast('복사된 내용이 없어요'); }
   catch(e){ $('ytUrl').focus(); toast('주소 칸을 길게 눌러 붙여넣기 해 주세요'); }
 };
@@ -1167,7 +1166,7 @@ pv.addEventListener('pointerup',markDirty);
 
 const SETTINGS=['optInv','optClean','optTrim','optScale','optGap','optTop','optBot','optDedup','sens','skipRep','repTh'];
 function readSettings(){ const o={}; SETTINGS.forEach(k=>{ const e=$(k); o[k]= e.type==='checkbox' ? e.checked : e.value; }); return o; }
-function writeSettings(o){ SETTINGS.forEach(k=>{ if(o&&k in o){ const e=$(k); if(e.type==='checkbox') e.checked=!!o[k]; else e.value=o[k]; } }); if($('repTh').selectedIndex<0) $('repTh').value='0.65'; $('optGapV').textContent=$('optGap').value; $('optTopV').textContent=$('optTop').value+'mm'; $('optBotV').textContent=$('optBot').value+'mm'; $('sens').oninput(); }
+function writeSettings(o){ SETTINGS.forEach(k=>{ if(o&&k in o){ const e=$(k); if(e.type==='checkbox') e.checked=!!o[k]; else e.value=o[k]; } }); if($('repTh').selectedIndex<0) $('repTh').value='0.5'; $('optGapV').textContent=$('optGap').value; $('optTopV').textContent=$('optTop').value+'mm'; $('optBotV').textContent=$('optBot').value+'mm'; $('sens').oninput(); }
 
 function makeProject(){
   return {

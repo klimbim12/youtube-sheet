@@ -169,7 +169,7 @@ header{padding-top:max(16px,env(safe-area-inset-top))}
   <div>
     <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v3.1 · 모바일</span></h1>
     <p>유튜브 영상을 앱에서 재생하면서 화면 속 악보만 모아 A4 악보로 만들어요.</p>
-    <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./?pc=1">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a></nav>
+    <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a></nav>
   </div>
   <div class="proj">
     <span id="projName" class="pname">새 프로젝트</span>
@@ -1084,7 +1084,7 @@ $('pages').addEventListener('click',e=>{
   toast('그 줄을 지웠어요 · ↶ 지운 줄 되돌리기로 살릴 수 있어요');
 });
 $('btnSheetUndo').onclick=()=>undoDel();
-$('ytPaste').onclick=async()=>{
+if($('ytPaste')) $('ytPaste').onclick=async()=>{
   try{ const t=await navigator.clipboard.readText(); if(t){ $('ytUrl').value=t.trim(); const id=parseYT(t); toast(id?'유튜브 주소를 넣었어요':ytHelp(t)); } else toast('복사된 내용이 없어요'); }
   catch(e){ $('ytUrl').focus(); toast('주소 칸을 길게 눌러 붙여넣기 해 주세요'); }
 };
