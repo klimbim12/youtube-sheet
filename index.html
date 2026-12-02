@@ -174,7 +174,7 @@ body.isDragging,body.isDragging *{cursor:grabbing!important}
 <body>
 <header>
   <div>
-    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v2.6.3</span></h1>
+    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v2.6.4</span></h1>
     <p>유튜브 영상을 앱에서 재생하면서 화면 속 악보만 모아 A4 악보로 만들어요. <b style="color:#fff">맥에서는 크롬 브라우저를 추천해요.</b></p>
     <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a></nav>
   </div>
@@ -219,6 +219,13 @@ body.isDragging,body.isDragging *{cursor:grabbing!important}
 </aside>
 
 <main>
+<section class="card" id="ytSearchCard" style="padding-top:14px;padding-bottom:14px">
+  <div class="row" style="flex-wrap:nowrap">
+    <input type="search" id="ytQ" placeholder="🔍 유튜브에서 찾기 — 노래 제목, 가수 + drum cover" autocomplete="off" style="flex:1;min-width:0">
+    <button class="pri" id="ytQBtn" type="button">검색</button>
+  </div>
+  <p style="margin:8px 2px 0;font-size:13px;color:var(--mute)">유튜브가 새 탭으로 열려요. 마음에 드는 영상의 <b>공유 → 링크 복사</b>를 한 뒤 이 탭으로 돌아와 아래 주소 칸에 붙여넣으면 바로 재생돼요.</p>
+</section>
 <section class="card">
   <h2><span class="num">1</span><span id="s1Title">영상 열기</span></h2>
   <div class="row" style="margin-top:8px" id="ytRow">
@@ -1162,6 +1169,25 @@ $('pages').addEventListener('click',e=>{
   toast('그 줄을 지웠어요 · ↶ 지운 줄 되돌리기로 살릴 수 있어요');
 });
 $('btnSheetUndo').onclick=()=>undoDel();
+/* 유튜브 검색 (PC): 새 탭에서 검색 → 링크 복사 → 돌아와 붙여넣으면 바로 재생 */
+let ytSearchWait=false;
+function ytSearch(){
+  const q=$('ytQ').value.trim();
+  if(!q){ $('ytQ').focus(); toast('찾을 노래 제목을 적어 주세요'); return; }
+  if(parseYT(q)){ $('ytUrl').value=q; markDirty(); $('ytLoad').click(); return; }  // 주소를 넣었으면 바로 재생
+  window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'ytsearch');
+  ytSearchWait=true;
+}
+if($('ytQBtn')){
+  $('ytQBtn').onclick=ytSearch;
+  $('ytQ').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); ytSearch(); } });
+  window.addEventListener('focus',()=>{
+    if(!ytSearchWait) return; ytSearchWait=false;
+    $('ytUrl').focus(); $('ytUrl').select();
+    toast('복사한 영상 링크를 붙여넣으세요 ('+(/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V')+')');
+  });
+}
+$('ytUrl').addEventListener('paste',()=>{ setTimeout(()=>{ if(!isMobilePage && parseYT($('ytUrl').value)) $('ytLoad').click(); },0); });
 if($('ytPaste')) $('ytPaste').onclick=async()=>{
   try{ const t=await navigator.clipboard.readText(); if(t){ $('ytUrl').value=t.trim(); const id=parseYT(t); toast(id?'유튜브 주소를 넣었어요':ytHelp(t)); } else toast('복사된 내용이 없어요'); }
   catch(e){ $('ytUrl').focus(); toast('주소 칸을 길게 눌러 붙여넣기 해 주세요'); }
