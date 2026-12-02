@@ -149,6 +149,13 @@ header{padding-top:max(16px,env(safe-area-inset-top))}
 .verSw a:not([aria-current]):hover{color:#fff}
 .verSw a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 @media(max-width:600px){.verSw{display:flex;width:100%;margin:4px 0 2px}.verSw a{flex:1;justify-content:center;font-size:15px;min-height:40px}}
+.cap{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:box-shadow .1s}
+.cap img{-webkit-user-drag:none}
+.cap.dragging{opacity:.3}
+.dragGhost{position:fixed;z-index:60;pointer-events:none;margin:0;opacity:.92;box-shadow:0 12px 30px rgba(0,0,0,.25);transform:rotate(1.2deg);cursor:grabbing}
+body.isDragging,body.isDragging *{cursor:grabbing!important}
+.cap.dropB{box-shadow:-5px 0 0 var(--acc2)}.cap.dropA{box-shadow:5px 0 0 var(--acc2)}
+.cap.dropBV{box-shadow:0 -5px 0 var(--acc2)}.cap.dropAV{box-shadow:0 5px 0 var(--acc2)}
 .sheetHint{font-size:14px;color:var(--mute);margin:10px 0 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:20}
 .toast.on{opacity:1}
@@ -184,6 +191,17 @@ header{padding-top:max(16px,env(safe-area-inset-top))}
 .showRow.off{opacity:.45;pointer-events:none}
 @media(max-width:600px){ .modeRow label{flex-basis:100%} .showRow .chip span{min-height:34px;font-size:13px} .cliGrp .row>button{flex:1 1 auto} }
 .cropBox{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:#fbfbf9}
+.ytSearch{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:#f1f0ec}
+.ytSearch input[type=search]{flex:1 1 260px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.ytKeyState{font-size:12px;color:var(--mute)}
+.ytHint{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:10px 12px;border:1px solid var(--acc);border-radius:10px;background:#fff6f5;font-size:14px}
+.ytHint span{flex:1 1 220px}
+.ytRes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;max-height:520px;overflow:auto;padding:2px}
+.ytRes button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0 0 8px;min-height:0;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;overflow:hidden;font-weight:400}
+.ytRes button:hover{border-color:var(--ink)}
+.ytRes img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#ddd;display:block}
+.ytRes .tt{font-size:13px;font-weight:600;line-height:1.35;padding:0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ytRes .ch{font-size:12px;color:var(--mute);padding:0 8px}
 .aiTag{display:inline-block;background:var(--acc);color:#fff;font-size:15px;padding:2px 8px;border-radius:6px;vertical-align:middle}
 input[type=password],input[type=number]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 input[type=password]{flex:1 1 240px}
@@ -224,7 +242,7 @@ table.ai tr.un td{color:var(--mute);background:#fbfbf9}
 <body>
 <header>
   <div>
-    <h1>유튜브 악보 캡처 <span class="aiTag">AI</span> <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">AI v2.0 · 모바일</span></h1>
+    <h1>유튜브 악보 캡처 <span class="aiTag">AI</span> <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">AI v2.2 · 모바일</span></h1>
     <p>반복 구간까지 전부 캡처한 뒤, Claude·ChatGPT가 곡 구조를 읽어 도돌이표 악보로 정리해요.</p>
     <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a><a href="../" title="AI 기능이 없는 원래 버전">기본(AI 없음)</a></nav>
   </div>
@@ -271,6 +289,36 @@ table.ai tr.un td{color:var(--mute);background:#fbfbf9}
 <main>
 <section class="card">
   <h2><span class="num">1</span><span id="s1Title">영상 열기</span></h2>
+  <form class="ytSearch" id="ytSearchForm" autocomplete="off">
+    <div class="row">
+      <input type="search" id="ytQ" placeholder="🔍 곡 이름으로 유튜브 검색 (예: 터치드 Stand Up)" enterkeyhint="search" aria-label="유튜브 검색어">
+      <button class="pri" type="submit" id="ytQBtn">유튜브 검색</button>
+    </div>
+    <div class="row" style="margin-top:6px;gap:6px 14px">
+      <label class="opt"><input type="checkbox" id="ytQDrum" checked> “드럼 커버” 붙여서 검색</label>
+      <span class="ytKeyState" id="ytKeyState"></span>
+    </div>
+  </form>
+  <div class="ytHint" id="ytHint" hidden>
+    <span>마음에 드는 영상의 <b>주소를 복사</b>(공유 → 링크 복사)한 뒤 이 화면으로 돌아와서 누르세요 →</span>
+    <button type="button" id="ytHintPaste" class="pri">📋 복사한 주소 넣기</button>
+    <button type="button" id="ytHintClose" aria-label="안내 닫기">✕</button>
+  </div>
+  <div id="ytResults" hidden>
+    <div class="row" style="justify-content:space-between;margin:10px 0 6px"><b id="ytResTitle" style="font-size:15px"></b><button type="button" id="ytResClose">결과 닫기</button></div>
+    <div class="ytRes" id="ytResGrid"></div>
+  </div>
+  <details id="ytKeyBox" style="margin-top:6px">
+    <summary>검색 결과를 앱 안에서 바로 보기 (선택 · 유튜브 API 키)</summary>
+    <p style="font-size:14px;margin:8px 0">키가 없으면 유튜브 사이트에서 결과가 열려요. 키를 넣으면 결과가 여기에 썸네일로 나오고, 누르면 바로 재생돼요.</p>
+    <div class="row"><input type="password" id="ytApiKey" placeholder="YouTube Data API 키 (AIza…)" spellcheck="false" autocomplete="off" style="flex:1 1 240px"><button type="button" id="ytApiSave">저장</button><button type="button" id="ytApiDel">지우기</button></div>
+    <ol style="font-size:13px;color:var(--mute);margin:8px 0 0;padding-left:1.3em">
+      <li>console.cloud.google.com 접속 → 새 프로젝트 만들기</li>
+      <li>API 및 서비스 → 라이브러리 → <b>YouTube Data API v3</b> → 사용</li>
+      <li>사용자 인증 정보 → 사용자 인증 정보 만들기 → <b>API 키</b> → 복사해서 위에 붙여넣기</li>
+    </ol>
+    <p style="font-size:13px;color:var(--mute);margin:6px 0 0">무료로 하루 약 100번 검색할 수 있어요. 키는 이 브라우저에만 저장돼요.</p>
+  </details>
   <div class="row" style="margin-top:8px" id="ytRow">
     <input type="text" id="ytUrl" placeholder="https://youtu.be/..." autocomplete="off">
     <button class="pri" id="ytLoad">앱에서 재생</button>
@@ -347,7 +395,7 @@ table.ai tr.un td{color:var(--mute);background:#fbfbf9}
 
 <section class="card">
   <h2><span class="num">3</span>캡처된 악보 <span id="capCount" style="color:var(--mute);font-size:15px;font-weight:400"></span></h2>
-  <p class="hint">반복된 장도 그대로 두세요 — AI가 연주 순서를 보고 구조를 판단해요. 악보가 아닌 화면(인트로·광고)만 ✕로 지우면 돼요.</p>
+  <p class="hint">반복된 장도 그대로 두세요 — AI가 연주 순서를 보고 구조를 판단해요. 악보가 아닌 화면(인트로·광고)만 ✕로 지우고, 순서는 카드를 <b>끌어다 놓거나</b> ↑↓로 바꾸세요. (휴대폰은 길게 누른 뒤 끌기)</p>
   <div id="list"><div class="empty">아직 캡처된 악보가 없어요.</div></div>
   <div class="row" style="margin-top:12px"><button id="btnUndo" disabled>↶ 삭제 되돌리기</button><button id="btnClear">전부 지우기</button></div>
 </section>
@@ -672,13 +720,20 @@ $('ytLoad').onclick = async () => {
     const vars={rel:0,playsinline:1,modestbranding:1,controls:IS_MOBILE?1:0,iv_load_policy:3,disablekb:1,fs:0,cc_load_policy:0};
     if(location.protocol.startsWith('http')) vars.origin=location.origin;
     yt=new YT.Player('ytPlayer',{width:'100%',height:'100%',videoId:id,playerVars:vars,events:{
-      onReady:()=>{ updRate(); if(IS_MOBILE) toast('영상 화면 가운데 ▶를 눌러 재생하세요'); }, onStateChange:updPlay, onPlaybackRateChange:updRate,
+      onReady:()=>{ updRate(); noCaptions(); if(IS_MOBILE) toast('영상 화면 가운데 ▶를 눌러 재생하세요'); }, onStateChange:e=>{ updPlay(); if(e&&(e.data===1||e.data===3)) noCaptions(); }, onPlaybackRateChange:updRate, onApiChange:noCaptions,
       onError:e=>ytErr(e.data)
     }});
   }
   fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))
     .then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.title&&!$('title').value.trim()) $('title').value=j.title; }).catch(()=>{});
 };
+// 유튜브 자막 끄기: 자막 모듈이 켜질 때마다 내려요 (계정·영상 설정으로 자동으로 켜지는 경우 포함)
+function noCaptions(){
+  if(!yt) return;
+  try{ yt.setOption && yt.setOption('captions','track',{}); }catch(e){}
+  try{ yt.unloadModule && yt.unloadModule('captions'); }catch(e){}
+  try{ yt.unloadModule && yt.unloadModule('cc'); }catch(e){}
+}
 function ytErr(code){
   const w=$('ytWarn'); w.hidden=false;
   if(code===101||code===150) w.textContent='이 영상은 주인이 다른 사이트에서의 재생을 막아 두었어요. 유튜브를 새 탭에서 열고 2단계의 “다른 탭 캡처”를 써 주세요.';
@@ -1069,7 +1124,7 @@ function aiBadge(c){
 }
 function cardHTML(c,i,dup){
   const dim = dup>=0 || (ai && !ai.items.some(x=>x.ids[0]===c.id));
-  return `<div class="cap"${dim?' style="opacity:.5"':''}><img src="${c.thumb}" data-i="${i}" alt="악보 ${i+1} 크게 보기" title="눌러서 크게 보기" decoding="async"><div class="meta"><span>#${i+1}${c.t!=null?' · '+fmt(c.t):''}${dup>=0?` · <b style="color:var(--acc)">≈#${dup+1}과 같음</b>`:''}${aiBadge(c)}</span><span class="row" style="gap:4px"><button data-a="erase" data-i="${i}">지우개${c.rects.length?' ('+c.rects.length+')':''}</button><button data-a="up" data-i="${i}" aria-label="위로">↑</button><button data-a="down" data-i="${i}" aria-label="아래로">↓</button><button data-a="del" data-i="${i}" aria-label="삭제">✕</button></span></div></div>`;
+  return `<div class="cap" data-i="${i}"${dim?' style="opacity:.5"':''}><img src="${c.thumb}" data-i="${i}" alt="악보 ${i+1} 크게 보기" title="눌러서 크게 보기" decoding="async"><div class="meta"><span>#${i+1}${c.t!=null?' · '+fmt(c.t):''}${dup>=0?` · <b style="color:var(--acc)">≈#${dup+1}과 같음</b>`:''}${aiBadge(c)}</span><span class="row" style="gap:4px"><button data-a="erase" data-i="${i}">지우개${c.rects.length?' ('+c.rects.length+')':''}</button><button data-a="up" data-i="${i}" aria-label="위로">↑</button><button data-a="down" data-i="${i}" aria-label="아래로">↓</button><button data-a="del" data-i="${i}" aria-label="삭제">✕</button></span></div></div>`;
 }
 /* ================= 크게 보기 팝업 ================= */
 let vIdx=-1;
@@ -1095,7 +1150,8 @@ function delCaps(idxs){
   const items=idxs.slice().sort((a,b)=>a-b).map(i=>({i,c:caps[i]}));
   for(let k=items.length-1;k>=0;k--) caps.splice(items[k].i,1);
   trash.push(items); if(trash.length>50) trash.shift();
-  lastSig=null; renderList(); updUndo();
+  // 방금 찍은 화면 기억(lastSig)은 그대로 둬요 — 지우면 화면에 그대로 있는 장면을 곧바로 다시 찍어서 '안 지워지는' 것처럼 보였어요
+  renderList(); updUndo();
   if(pageCanvases.length) rebuildSheet();
 }
 function undoDel(){
@@ -1132,6 +1188,7 @@ document.addEventListener('keydown',e=>{
 });
 
 $('list').onclick=e=>{
+  if(dragJustEnded){ dragJustEnded=false; e.preventDefault(); e.stopPropagation(); return; }
   const im=e.target.closest('.cap img');
   if(im){ showV(+im.dataset.i); return; }
   const b=e.target.closest('button'); if(!b) return;
@@ -1142,6 +1199,69 @@ $('list').onclick=e=>{
   if(a==='down'&&i<caps.length-1) [caps[i+1],caps[i]]=[caps[i],caps[i+1]];
   renderList();
 };
+/* 끌어다 놓기로 순서 바꾸기 (마우스: 바로 끌기 / 터치: 길게 누른 뒤 끌기) */
+let drg=null, dragJustEnded=false;
+function moveCap(from,to){
+  if(from===to||from<0||to<0||from>=caps.length) return;
+  const [c]=caps.splice(from,1); caps.splice(to,0,c);
+  renderList();
+  if(pageCanvases.length) rebuildSheet();
+}
+function clearDropMarks(){ $('list').querySelectorAll('.dropB,.dropA,.dropBV,.dropAV').forEach(e=>e.classList.remove('dropB','dropA','dropBV','dropAV')); }
+function dropTarget(x,y){
+  const list=$('list'), cards=[...list.querySelectorAll('.cap')];
+  const oneCol=getComputedStyle(list).gridTemplateColumns.split(' ').length===1;
+  let best=null, bd=1e9;
+  cards.forEach(el=>{ const r=el.getBoundingClientRect(); const cx=r.left+r.width/2, cy=r.top+r.height/2;
+    const d=(x<r.left?r.left-x:x>r.right?x-r.right:0)+(y<r.top?r.top-y:y>r.bottom?y-r.bottom:0)*2;
+    if(d<bd){ bd=d; best={el,i:+el.dataset.i,after: oneCol ? y>cy : (y>r.bottom ? true : y<r.top ? false : x>cx), oneCol}; } });
+  return best;
+}
+function startDrag(card,x,y){
+  const r=card.getBoundingClientRect();
+  const g=card.cloneNode(true); g.className='cap dragGhost'; g.style.width=r.width+'px'; g.style.left=r.left+'px'; g.style.top=r.top+'px';
+  document.body.appendChild(g); card.classList.add('dragging');
+  drg.on=true; drg.ghost=g; drg.dx=x-r.left; drg.dy=y-r.top; document.body.classList.add('isDragging');
+  if(navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
+}
+function dragMove(x,y){
+  drg.ghost.style.left=(x-drg.dx)+'px'; drg.ghost.style.top=(y-drg.dy)+'px';
+  clearDropMarks();
+  const t=dropTarget(x,y); drg.t=t;
+  if(t&&t.i!==drg.from) t.el.classList.add(t.oneCol?(t.after?'dropAV':'dropBV'):(t.after?'dropA':'dropB'));
+  // 화면 끝에 가까우면 자동 스크롤
+  const m=60; if(y<m) scrollBy(0,-14); else if(y>innerHeight-m) scrollBy(0,14);
+}
+function endDrag(commit){
+  if(!drg) return;
+  clearTimeout(drg.timer);
+  if(drg.on){
+    drg.ghost.remove(); document.body.classList.remove('isDragging'); clearDropMarks();
+    const card=$('list').querySelector('.cap.dragging'); if(card) card.classList.remove('dragging');
+    if(commit&&drg.t){ let to=drg.t.i+(drg.t.after?1:0); if(to>drg.from) to--; if(to!==drg.from){ moveCap(drg.from,to); toast('#'+(drg.from+1)+' → #'+(to+1)+' 자리로 옮겼어요'); } }
+    dragJustEnded=true; setTimeout(()=>{ dragJustEnded=false; },0); // 끌기를 끝낸 바로 그 클릭만 무시
+  }
+  drg=null;
+}
+$('list').addEventListener('pointerdown',e=>{
+  const card=e.target.closest('.cap'); if(!card||e.target.closest('button')||e.button>0) return;
+  drg={from:+card.dataset.i,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=='mouse',card};
+  if(drg.touch) drg.timer=setTimeout(()=>{ if(drg&&!drg.on){ startDrag(card,drg.x,drg.y); } },350);
+});
+window.addEventListener('pointermove',e=>{
+  if(!drg) return;
+  const moved=Math.hypot(e.clientX-drg.x,e.clientY-drg.y);
+  if(!drg.on){
+    if(drg.touch){ if(moved>10){ clearTimeout(drg.timer); drg=null; } return; } // 길게 누르기 전에 움직이면 그냥 스크롤
+    if(moved>6) startDrag(drg.card,e.clientX,e.clientY); else return;
+  }
+  e.preventDefault(); dragMove(e.clientX,e.clientY);
+},{passive:false});
+document.addEventListener('touchmove',e=>{ if(drg&&drg.on) e.preventDefault(); },{passive:false});
+window.addEventListener('pointerup',()=>endDrag(true));
+window.addEventListener('pointercancel',()=>endDrag(false));
+document.addEventListener('keydown',e=>{ if(drg&&drg.on&&e.key==='Escape') endDrag(false); });
+$('list').addEventListener('dragstart',e=>e.preventDefault()); // 이미지 기본 끌기 막기
 let clearArmed=0;
 $('btnClear').onclick=()=>{
   if(!caps.length) return;
@@ -1358,6 +1478,72 @@ $('pages').addEventListener('click',e=>{
   toast('그 줄을 지웠어요 · ↶ 지운 줄 되돌리기로 살릴 수 있어요');
 });
 $('btnSheetUndo').onclick=()=>undoDel();
+/* ================= 유튜브 검색 ================= */
+const YTK='ysa-ytapikey';
+const lsx=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } };
+function ytKeyUI(){ const k=lsx(YTK)||''; $('ytApiKey').value=k; $('ytKeyState').textContent=k?'결과를 앱 안에서 보여 줘요 (API 키 사용)':'결과는 유튜브 사이트에서 열려요'; }
+ytKeyUI();
+$('ytApiSave').onclick=()=>{ const k=$('ytApiKey').value.trim(); lsx(YTK,k||null); ytKeyUI(); toast(k?'API 키를 저장했어요':'키를 지웠어요'); };
+$('ytApiDel').onclick=()=>{ lsx(YTK,null); ytKeyUI(); toast('API 키를 지웠어요'); };
+const unesc=t=>{ const d=document.createElement('textarea'); d.innerHTML=t; return d.value; };
+function ytPick(id,title){
+  $('ytUrl').value='https://youtu.be/'+id;
+  if(title&&!$('title').value.trim()){ $('title').value=title; markDirty(); }
+  $('ytHint').hidden=true;
+  $('ytLoad').click();
+  $('ytRow').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function ytInApp(q,key){
+  $('ytQBtn').disabled=true; $('ytQBtn').textContent='검색 중…';
+  try{
+    const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=12&safeSearch=moderate&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(key));
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){
+      const why=(j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||'';
+      toast(/quota/i.test(why)?'오늘 검색 횟수를 다 썼어요 · 유튜브 사이트에서 열게요':/key/i.test(why)||r.status===400?'API 키가 맞지 않아요 · 유튜브 사이트에서 열게요':'앱 안 검색이 안 돼요 ('+r.status+') · 유튜브 사이트에서 열게요');
+      return false;
+    }
+    const items=(j.items||[]).filter(x=>x.id&&x.id.videoId);
+    $('ytResTitle').textContent='“'+q+'” 검색 결과 '+items.length+'개 · 누르면 바로 재생';
+    $('ytResGrid').innerHTML=items.length?items.map(x=>{ const sn=x.snippet||{}, th=(sn.thumbnails&&(sn.thumbnails.medium||sn.thumbnails.default)||{}).url||'';
+      return `<button type="button" data-id="${esc(x.id.videoId)}" data-t="${esc(unesc(sn.title||''))}"><img src="${esc(th)}" alt="" loading="lazy"><span class="tt">${esc(unesc(sn.title||''))}</span><span class="ch">${esc(unesc(sn.channelTitle||''))}</span></button>`; }).join(''):'<p style="color:var(--mute)">검색 결과가 없어요. 다른 말로 검색해 보세요.</p>';
+    $('ytResults').hidden=false;
+    return true;
+  }catch(e){ toast('인터넷 연결을 확인하세요 · 유튜브 사이트에서 열게요'); return false; }
+  finally{ $('ytQBtn').disabled=false; $('ytQBtn').textContent='유튜브 검색'; }
+}
+let ytWaiting=false;
+$('ytSearchForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  let q=$('ytQ').value.trim();
+  if(!q){ toast('검색할 곡 이름을 넣어 주세요'); $('ytQ').focus(); return; }
+  // 유튜브 주소를 넣었으면 검색 대신 바로 열기
+  if(parseYT(q)){ $('ytUrl').value=q; $('ytLoad').click(); return; }
+  if($('ytQDrum').checked && !/드럼|drum/i.test(q)) q+=' 드럼 커버';
+  const key=lsx(YTK);
+  if(key && await ytInApp(q,key)) return;
+  const url='https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+  window.open(url,'_blank','noopener');
+  $('ytHint').hidden=false; ytWaiting=true;
+});
+$('ytResGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-id]'); if(b) ytPick(b.dataset.id,b.dataset.t); });
+$('ytResClose').onclick=()=>{ $('ytResults').hidden=true; };
+$('ytHintClose').onclick=()=>{ $('ytHint').hidden=true; ytWaiting=false; };
+async function ytFromClipboard(auto){
+  try{
+    const t=(await navigator.clipboard.readText()||'').trim(), id=parseYT(t);
+    if(!id){ if(!auto) toast('복사된 유튜브 주소가 없어요 · 영상의 공유 → 링크 복사를 먼저 해 주세요'); return; }
+    if(parseYT($('ytUrl').value)===id && auto) return;
+    ytWaiting=false; ytPick(id,'');
+    toast('복사한 영상 주소를 넣었어요');
+  }catch(err){ if(!auto){ $('ytUrl').focus(); toast('주소 칸에 붙여넣기(⌘V / Ctrl+V) 해 주세요'); } }
+}
+$('ytHintPaste').onclick=()=>ytFromClipboard(false);
+// 유튜브에서 주소를 복사하고 돌아오면, 붙여넣기 권한이 이미 있을 때만 자동으로 넣기
+window.addEventListener('focus',async()=>{
+  if(!ytWaiting||!navigator.permissions||!navigator.clipboard) return;
+  try{ const p=await navigator.permissions.query({name:'clipboard-read'}); if(p.state==='granted') ytFromClipboard(true); }catch(e){}
+});
 if($('ytPaste')) $('ytPaste').onclick=async()=>{
   try{ const t=await navigator.clipboard.readText(); if(t){ $('ytUrl').value=t.trim(); const id=parseYT(t); toast(id?'유튜브 주소를 넣었어요':ytHelp(t)); } else toast('복사된 내용이 없어요'); }
   catch(e){ $('ytUrl').focus(); toast('주소 칸을 길게 눌러 붙여넣기 해 주세요'); }
