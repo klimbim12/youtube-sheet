@@ -174,7 +174,7 @@ body.isDragging,body.isDragging *{cursor:grabbing!important}
 <body>
 <header>
   <div>
-    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v3.1.3 · 모바일</span></h1>
+    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v3.1.4 · 모바일</span></h1>
     <p>유튜브 영상을 앱에서 재생하면서 화면 속 악보만 모아 A4 악보로 만들어요.</p>
     <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a></nav>
   </div>
@@ -1083,12 +1083,16 @@ function build(quiet){
   const MM=PH/297, T=Math.round(+$('optTop').value*MM), B=Math.round(+$('optBot').value*MM);
   const CW=(PW-2*M)*scale, bottom=PH-B, title=$('title').value.trim(), head=title?120:0;
   const pages=[[]]; let y=T+head;
+  // 줄마다 따로 꽉 채우면 마디가 적은 줄(곡 끝 1~2마디)이 엄청 커져요 → 보통 줄 너비에 맞춘 같은 비율로 그리고, 짧은 줄은 왼쪽부터
+  const ws=imgs.map(o=>o.im.width).sort((a,b)=>a-b), refW=ws.length?ws[Math.floor(ws.length/2)]:1, k=CW/refW;
   for(const {im,ci} of imgs){
-    let w=CW, h=im.height*CW/im.width;
+    let w=im.width*k;
+    if(w>=CW*.85) w=CW;           // 거의 꽉 찬 줄은 예전처럼 너비 맞춤
+    let h=im.height*w/im.width;
     const maxH=bottom-T-(pages.length===1?head:0);
     if(h>maxH){ w*=maxH/h; h=maxH; }
     if(y+h>bottom && pages[pages.length-1].length){ pages.push([]); y=T; }
-    pages[pages.length-1].push({im,ci,x:(PW-w)/2,y,w,h});
+    pages[pages.length-1].push({im,ci,x:w>=CW*.85?(PW-w)/2:(PW-CW)/2,y,w,h});
     y+=h+gap;
   }
   $('pages').innerHTML=''; pageCanvases=[];
