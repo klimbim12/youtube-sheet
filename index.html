@@ -153,6 +153,19 @@ header{padding-top:max(16px,env(safe-area-inset-top))}
 body.isDragging,body.isDragging *{cursor:grabbing!important}
 .cap.dropB{box-shadow:-5px 0 0 var(--acc2)}.cap.dropA{box-shadow:5px 0 0 var(--acc2)}
 .cap.dropBV{box-shadow:0 -5px 0 var(--acc2)}.cap.dropAV{box-shadow:0 5px 0 var(--acc2)}
+#pages .pg{cursor:zoom-in}
+#sv .mbox{width:min(1400px,100%);height:100%;display:flex;flex-direction:column;padding:14px 16px}
+#svBody{flex:1;overflow-y:auto;overscroll-behavior:contain;margin-top:10px;background:#f2f1ee;border-radius:8px;padding:14px}
+.svpg{font-size:13px;color:var(--mute);margin:14px 4px 6px;font-weight:700}.svpg:first-child{margin-top:0}
+.svl{position:relative;background:#fff;border:2px solid transparent;border-radius:6px;padding:10px 12px 8px;margin-bottom:8px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.svl:hover{border-color:rgba(215,38,30,.45)}
+.svl canvas{display:block;height:auto;max-width:100%;pointer-events:none}
+.svl .svn{position:absolute;left:8px;top:4px;font-size:12px;color:var(--mute)}
+.svl button{position:absolute;right:8px;top:8px;min-height:32px;padding:0 12px;font-size:14px;background:var(--acc);border-color:var(--acc);color:#fff;opacity:0;transition:opacity .12s}
+.svl:hover button,.svl button:focus-visible{opacity:1}
+@media(hover:none){.svl button{opacity:1}}
+.svl.dragging{opacity:.3}
+.svl.dropBV{box-shadow:0 -5px 0 var(--acc2)}.svl.dropAV{box-shadow:0 5px 0 var(--acc2)}
 .sheetHint{font-size:14px;color:var(--mute);margin:10px 0 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:20}
 .toast.on{opacity:1}
@@ -174,7 +187,7 @@ body.isDragging,body.isDragging *{cursor:grabbing!important}
 <body>
 <header>
   <div>
-    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v2.6.6</span></h1>
+    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v2.6.7</span></h1>
     <p>유튜브 영상을 앱에서 재생하면서 화면 속 악보만 모아 A4 악보로 만들어요. <b style="color:#fff">맥에서는 크롬 브라우저를 추천해요.</b></p>
     <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a></nav>
   </div>
@@ -347,10 +360,23 @@ body.isDragging,body.isDragging *{cursor:grabbing!important}
     <button id="btnSheetClear" disabled style="border-color:var(--acc);color:var(--acc)">악보 지우기</button>
     <button id="btnSheetUndo" disabled>↶ 지운 줄 되돌리기</button>
   </div>
-  <p class="sheetHint" id="sheetHint" hidden>필요 없는 줄에 마우스를 올리고 <b>✕ 이 줄 지우기</b>를 누르면 그 줄을 빼고 바로 다시 정리돼요. 잘못 지웠으면 <b>↶ 지운 줄 되돌리기</b>를 누르세요.</p>
+  <p class="sheetHint" id="sheetHint" hidden>필요 없는 줄에 마우스를 올리고 <b>✕ 이 줄 지우기</b>를 누르면 그 줄을 빼고 바로 다시 정리돼요. 악보를 <b>누르면 크게 보면서</b> 줄을 지우거나 끌어다 순서를 바꿀 수 있어요. 잘못 지웠으면 <b>↶ 지운 줄 되돌리기</b>를 누르세요.</p>
   <div id="pages"></div>
 </section>
 </main>
+</div>
+<div class="modal" id="sv" hidden>
+  <div class="mbox">
+    <div class="row" style="justify-content:space-between">
+      <b style="font-size:17px">악보 크게 보기 · 줄 편집 <span id="svCount" style="font-weight:400;color:var(--mute);font-size:14px"></span></b>
+      <div class="row" style="gap:6px">
+        <button id="svUndo" disabled>↶ 지운 줄 되돌리기</button>
+        <button id="svClose" class="pri">닫기 ✕</button>
+      </div>
+    </div>
+    <p class="hint" style="margin:6px 0 0">줄을 <b>끌어다 놓으면</b> 순서가 바뀌고, <b>✕ 이 줄 지우기</b>로 뺄 수 있어요. 휴대폰은 길게 누른 뒤 끌기. 바뀐 내용은 바로 악보에 반영돼요.</p>
+    <div id="svBody"></div>
+  </div>
 </div>
 <div class="modal" id="vw" hidden>
   <div class="mbox">
@@ -548,7 +574,7 @@ $('pFwd').onclick=()=>pk&&P.seek(P.time()+5);
 $('rDown').onclick=()=>pk&&P.setRate(P.rate()-.05);
 $('rUp').onclick=()=>pk&&P.setRate(P.rate()+.05);
 document.addEventListener('keydown',e=>{
-  if(!$('vw').hidden||!$('ed').hidden) return;
+  if(!$('vw').hidden||!$('ed').hidden||!$('sv').hidden) return;
   if(!pk||e.ctrlKey||e.metaKey||e.altKey) return;
   const t=e.target; if(t.closest&&t.closest('input,select,textarea')) return;
   const k=e.key;
@@ -938,10 +964,10 @@ function moveCap(from,to){
   renderList();
   if(pageCanvases.length) rebuildSheet();
 }
-function clearDropMarks(){ $('list').querySelectorAll('.dropB,.dropA,.dropBV,.dropAV').forEach(e=>e.classList.remove('dropB','dropA','dropBV','dropAV')); }
+function clearDropMarks(){ (drg&&drg.box||$('list')).querySelectorAll('.dropB,.dropA,.dropBV,.dropAV').forEach(e=>e.classList.remove('dropB','dropA','dropBV','dropAV')); }
 function dropTarget(x,y){
-  const list=$('list'), cards=[...list.querySelectorAll('.cap')];
-  const oneCol=getComputedStyle(list).gridTemplateColumns.split(' ').length===1;
+  const list=drg.box, cards=[...list.querySelectorAll(drg.sel)];
+  const oneCol=drg.sel!=='.cap'||getComputedStyle(list).gridTemplateColumns.split(' ').length===1;
   let best=null, bd=1e9;
   cards.forEach(el=>{ const r=el.getBoundingClientRect(); const cx=r.left+r.width/2, cy=r.top+r.height/2;
     const d=(x<r.left?r.left-x:x>r.right?x-r.right:0)+(y<r.top?r.top-y:y>r.bottom?y-r.bottom:0)*2;
@@ -950,7 +976,7 @@ function dropTarget(x,y){
 }
 function startDrag(card,x,y){
   const r=card.getBoundingClientRect();
-  const g=card.cloneNode(true); g.className='cap dragGhost'; g.style.width=r.width+'px'; g.style.left=r.left+'px'; g.style.top=r.top+'px';
+  const g=card.cloneNode(true); g.className=card.className.split(' ')[0]+' dragGhost'; g.querySelectorAll('canvas').forEach((cv,k)=>{ const src=card.querySelectorAll('canvas')[k]; cv.width=src.width; cv.height=src.height; cv.getContext('2d').drawImage(src,0,0); }); g.style.width=r.width+'px'; g.style.left=r.left+'px'; g.style.top=r.top+'px';
   document.body.appendChild(g); card.classList.add('dragging');
   drg.on=true; drg.ghost=g; drg.dx=x-r.left; drg.dy=y-r.top; document.body.classList.add('isDragging');
   if(navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
@@ -962,7 +988,7 @@ function dragMove(x,y){
   if(t&&t.i!==drg.from) t.el.classList.add(t.oneCol?(t.after?'dropAV':'dropBV'):(t.after?'dropA':'dropB'));
   // 화면 끝에 가까우면 자동 스크롤
   const m=60; if(y<m) scrollBy(0,-14); else if(y>innerHeight-m) scrollBy(0,14);
-  const L=$('list'), lr=L.getBoundingClientRect();   // 목록 상자 안에서도 위아래 끝에 가면 스크롤
+  const L=drg.box, lr=L.getBoundingClientRect();   // 목록 상자 안에서도 위아래 끝에 가면 스크롤
   if(y<lr.top+40) L.scrollTop-=14; else if(y>lr.bottom-40) L.scrollTop+=14;
 }
 function endDrag(commit){
@@ -970,17 +996,18 @@ function endDrag(commit){
   clearTimeout(drg.timer);
   if(drg.on){
     drg.ghost.remove(); document.body.classList.remove('isDragging'); clearDropMarks();
-    const card=$('list').querySelector('.cap.dragging'); if(card) card.classList.remove('dragging');
+    const card=drg.box.querySelector('.dragging'); if(card) card.classList.remove('dragging');
     if(commit&&drg.t){ let to=drg.t.i+(drg.t.after?1:0); if(to>drg.from) to--; if(to!==drg.from){ moveCap(drg.from,to); toast('#'+(drg.from+1)+' → #'+(to+1)+' 자리로 옮겼어요'); } }
     dragJustEnded=true; setTimeout(()=>{ dragJustEnded=false; },0); // 끌기를 끝낸 바로 그 클릭만 무시
   }
   drg=null;
 }
-$('list').addEventListener('pointerdown',e=>{
-  const card=e.target.closest('.cap'); if(!card||e.target.closest('button')||e.button>0) return;
-  drg={from:+card.dataset.i,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=='mouse',card};
+function dragDown(e,box,sel){
+  const card=e.target.closest(sel); if(!card||e.target.closest('button')||e.button>0) return;
+  drg={from:+card.dataset.i,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=='mouse',card,box,sel};
   if(drg.touch) drg.timer=setTimeout(()=>{ if(drg&&!drg.on){ startDrag(card,drg.x,drg.y); } },350);
-});
+}
+$('list').addEventListener('pointerdown',e=>dragDown(e,$('list'),'.cap'));
 window.addEventListener('pointermove',e=>{
   if(!drg) return;
   const moved=Math.hypot(e.clientX-drg.x,e.clientY-drg.y);
@@ -1080,7 +1107,7 @@ function trim(c,x){
 const PW=1588, PH=2246, M=100, FONT='system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 $('btnBuild').onclick=()=>{ if(!caps.length){ toast('캡처된 악보가 없어요'); return; } toast('악보를 만드는 중…'); setTimeout(build,20); };
 function rebuildSheet(){
-  if(!caps.length){ $('pages').innerHTML=''; pageCanvases=[]; $('btnPrint').disabled=$('btnPdf').disabled=$('btnPng').disabled=$('btnSheetClear').disabled=true; $('sheetHint').hidden=true; updUndo(); return; }
+  if(!caps.length){ $('pages').innerHTML=''; pageCanvases=[]; $('btnPrint').disabled=$('btnPdf').disabled=$('btnPng').disabled=$('btnSheetClear').disabled=true; $('sheetHint').hidden=true; sheetLayout=null; updUndo(); if(!$('sv').hidden) renderSV(); return; }
   const y=window.scrollY; build(true); window.scrollTo(0,y);
 }
 function build(quiet){
@@ -1106,6 +1133,7 @@ function build(quiet){
     pages[pages.length-1].push({im,ci,x:w>=CW*.85?(PW-w)/2:(PW-CW)/2,y,w,h});
     y+=h+gap;
   }
+  sheetLayout={pages:pages.map(items=>items.map(it=>({ci:it.ci,im:it.im,w:it.w}))),CW};
   $('pages').innerHTML=''; pageCanvases=[];
   pages.forEach((items,pi)=>{
     const c=document.createElement('canvas'); c.width=PW; c.height=PH;
@@ -1124,7 +1152,7 @@ function build(quiet){
     $('pages').appendChild(pg); pageCanvases.push(c);
   });
   $('btnPrint').disabled=$('btnPdf').disabled=$('btnPng').disabled=$('btnSheetClear').disabled=false;
-  $('sheetHint').hidden=false; updUndo();
+  $('sheetHint').hidden=false; updUndo(); if(!$('sv').hidden) renderSV();
   if(!quiet) toast(pages.length+'페이지 악보가 만들어졌어요'+(dropped?' (똑같은 줄 '+dropped+'개 뺌)':''));
 }
 // 인쇄: 인쇄 창에서 'PDF로 저장'을 골라도 곡 제목이 파일 이름이 되게 잠시 문서 제목을 바꿔요
@@ -1171,7 +1199,50 @@ $('btnPdf').onclick=async()=>{
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast('PDF로 저장했어요 · '+file);
 };
+/* ===== 악보 크게 보기 · 줄 편집 ===== */
+let sheetLayout=null;
+function renderSV(){
+  const B=$('svBody'), st=B.scrollTop;
+  $('svUndo').disabled=!trash.length;
+  if(!sheetLayout||!caps.length){ B.innerHTML='<div class="empty">악보에 남은 줄이 없어요.</div>'; $('svCount').textContent=''; return; }
+  let n=0; B.innerHTML='';
+  sheetLayout.pages.forEach((items,pi)=>{
+    B.insertAdjacentHTML('beforeend',`<div class="svpg">${pi+1}쪽</div>`);
+    items.forEach(it=>{
+      const d=document.createElement('div'); d.className='svl'; d.dataset.i=it.ci;
+      const cv=document.createElement('canvas'); cv.width=it.im.width; cv.height=it.im.height; cv.getContext('2d').drawImage(it.im,0,0);
+      cv.style.width=Math.min(100,it.w/sheetLayout.CW*100)+'%';
+      d.appendChild(cv);
+      d.insertAdjacentHTML('beforeend',`<span class="svn">${++n}</span><button data-ci="${it.ci}" aria-label="${n}번 줄 지우기">✕ 이 줄 지우기</button>`);
+      B.appendChild(d);
+    });
+  });
+  $('svCount').textContent=n+'줄 · '+sheetLayout.pages.length+'쪽';
+  B.scrollTop=st;
+}
+function openSV(ci){
+  $('sv').hidden=false; document.body.style.overflow='hidden'; $('svBody').scrollTop=0; renderSV();
+  if(ci!=null){ const el=$('svBody').querySelector(`.svl[data-i="${ci}"]`); if(el) el.scrollIntoView({block:'center'}); }
+}
+function closeSV(){ if(drg) endDrag(false); $('sv').hidden=true; document.body.style.overflow=''; }
+$('svClose').onclick=closeSV;
+$('sv').addEventListener('click',e=>{ if(e.target===$('sv')) closeSV(); });
+$('svUndo').onclick=()=>undoDel();
+$('svBody').addEventListener('pointerdown',e=>dragDown(e,$('svBody'),'.svl'));
+$('svBody').addEventListener('dragstart',e=>e.preventDefault());
+$('svBody').addEventListener('click',e=>{
+  if(dragJustEnded){ dragJustEnded=false; return; }
+  const b=e.target.closest('.svl button'); if(!b) return;
+  const ci=+b.dataset.ci; if(!(ci>=0&&ci<caps.length)) return;
+  delCaps([ci]); toast('그 줄을 지웠어요 · ↶ 지운 줄 되돌리기로 살릴 수 있어요');
+});
+document.addEventListener('keydown',e=>{
+  if($('sv').hidden) return;
+  if(e.key==='Escape'&&!(drg&&drg.on)){ e.preventDefault(); e.stopImmediatePropagation(); closeSV(); }
+  else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){ e.preventDefault(); e.stopImmediatePropagation(); if(trash.length) undoDel(); }
+},true);
 $('pages').addEventListener('click',e=>{
+  if(!e.target.closest('.ln button')){ const pg=e.target.closest('.pg'); if(pg){ const ln=e.target.closest('.ln'); openSV(ln?+ln.querySelector('button').dataset.ci:null); } return; }
   const b=e.target.closest('.ln button'); if(!b) return;
   const ci=+b.dataset.ci; if(!(ci>=0&&ci<caps.length)) return;
   delCaps([ci]);
