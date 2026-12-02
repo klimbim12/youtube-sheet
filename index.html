@@ -167,7 +167,7 @@ header{padding-top:max(16px,env(safe-area-inset-top))}
 <body>
 <header>
   <div>
-    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v2.6.1</span></h1>
+    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v2.6.2</span></h1>
     <p>유튜브 영상을 앱에서 재생하면서 화면 속 악보만 모아 A4 악보로 만들어요. <b style="color:#fff">맥에서는 크롬 브라우저를 추천해요.</b></p>
     <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a></nav>
   </div>
@@ -864,7 +864,8 @@ function delCaps(idxs){
   const items=idxs.slice().sort((a,b)=>a-b).map(i=>({i,c:caps[i]}));
   for(let k=items.length-1;k>=0;k--) caps.splice(items[k].i,1);
   trash.push(items); if(trash.length>50) trash.shift();
-  lastSig=null; renderList(); updUndo();
+  // 방금 찍은 화면 기억(lastSig)은 그대로 둬요 — 지우면 화면에 그대로 있는 장면을 곧바로 다시 찍어서 '안 지워지는' 것처럼 보였어요
+  renderList(); updUndo();
   if(pageCanvases.length) rebuildSheet();
 }
 function undoDel(){

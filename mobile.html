@@ -167,7 +167,7 @@ header{padding-top:max(16px,env(safe-area-inset-top))}
 <body>
 <header>
   <div>
-    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v3.1 · 모바일</span></h1>
+    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v3.1.1 · 모바일</span></h1>
     <p>유튜브 영상을 앱에서 재생하면서 화면 속 악보만 모아 A4 악보로 만들어요.</p>
     <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a></nav>
   </div>
@@ -469,13 +469,20 @@ $('ytLoad').onclick = async () => {
     const vars={rel:0,playsinline:1,modestbranding:1,controls:0,iv_load_policy:3,disablekb:1,fs:0,cc_load_policy:0};
     if(location.protocol.startsWith('http')) vars.origin=location.origin;
     yt=new YT.Player('ytPlayer',{width:'100%',height:'100%',videoId:id,playerVars:vars,events:{
-      onReady:()=>updRate(), onStateChange:updPlay, onPlaybackRateChange:updRate,
+      onReady:()=>{ updRate(); noCaptions(); }, onStateChange:e=>{ updPlay(); if(e&&(e.data===1||e.data===3)) noCaptions(); }, onPlaybackRateChange:updRate, onApiChange:noCaptions,
       onError:e=>ytErr(e.data)
     }});
   }
   fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))
     .then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.title&&!$('title').value.trim()) $('title').value=j.title; }).catch(()=>{});
 };
+// 유튜브 자막 끄기: 자막 모듈이 켜질 때마다 내려요 (계정·영상 설정으로 자동으로 켜지는 경우 포함)
+function noCaptions(){
+  if(!yt) return;
+  try{ yt.setOption && yt.setOption('captions','track',{}); }catch(e){}
+  try{ yt.unloadModule && yt.unloadModule('captions'); }catch(e){}
+  try{ yt.unloadModule && yt.unloadModule('cc'); }catch(e){}
+}
 function ytErr(code){
   const w=$('ytWarn'); w.hidden=false;
   if(code===101||code===150) w.textContent='이 영상은 주인이 다른 사이트에서의 재생을 막아 두었어요. 유튜브를 새 탭에서 열고 2단계의 “다른 탭 캡처”를 써 주세요.';
@@ -858,7 +865,8 @@ function delCaps(idxs){
   const items=idxs.slice().sort((a,b)=>a-b).map(i=>({i,c:caps[i]}));
   for(let k=items.length-1;k>=0;k--) caps.splice(items[k].i,1);
   trash.push(items); if(trash.length>50) trash.shift();
-  lastSig=null; renderList(); updUndo();
+  // 방금 찍은 화면 기억(lastSig)은 그대로 둬요 — 지우면 화면에 그대로 있는 장면을 곧바로 다시 찍어서 '안 지워지는' 것처럼 보였어요
+  renderList(); updUndo();
   if(pageCanvases.length) rebuildSheet();
 }
 function undoDel(){
