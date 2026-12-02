@@ -73,7 +73,7 @@ details code{background:#eee;padding:1px 5px;border-radius:4px;color:var(--ink)}
 .status b{color:var(--acc)}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;width:0;background:var(--acc)}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;max-height:min(58vh,720px);overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 2px 2px;scroll-padding:8px}
 .cap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fafaf8}
 .cap img{display:block;width:100%;background:#fff}
 .cap .meta{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 10px;font-size:13px;color:var(--mute)}
@@ -174,7 +174,7 @@ body.isDragging,body.isDragging *{cursor:grabbing!important}
 <body>
 <header>
   <div>
-    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v3.1.4 · 모바일</span></h1>
+    <h1>유튜브 악보 캡처 <span style="font-size:13px;font-weight:400;color:#9a9994;vertical-align:middle">v3.1.5 · 모바일</span></h1>
     <p>유튜브 영상을 앱에서 재생하면서 화면 속 악보만 모아 A4 악보로 만들어요.</p>
     <nav class="verSw" aria-label="버전 선택"><a id="swPC" href="./">🖥 PC 버전</a><a id="swM" href="mobile.html">📱 모바일 버전</a></nav>
   </div>
@@ -808,10 +808,13 @@ function smallJpeg(cv){
 function addCap(canvas,t){
   const c={id:++seq,canvas,t,rects:[],thumb:smallJpeg(canvas)};
   caps.push(c);
-  if($('optDedup').checked || caps.length===1){ renderList(); return; }
+  if($('optDedup').checked || caps.length===1){ renderList(); listToEnd(); return; }
   $('list').insertAdjacentHTML('beforeend',cardHTML(c,caps.length-1,-1));
   $('capCount').textContent=caps.length+'장'; markDirty();
+  listToEnd();
 }
+// 새로 찍힌 장이 늘 보이게: 목록 상자를 맨 아래로 (이미 찍힌 건 위로 올라가요)
+function listToEnd(){ const L=$('list'); requestAnimationFrame(()=>L.scrollTo({top:L.scrollHeight,behavior:'smooth'})); }
 /* 똑같은 줄 찾기: 처리된 모습 기준으로 비교 */
 const DS=document.createElement('canvas'); DS.width=160; DS.height=24;
 const dsx=DS.getContext('2d',{willReadFrequently:true}); dsx.imageSmoothingQuality='high';
@@ -953,6 +956,8 @@ function dragMove(x,y){
   if(t&&t.i!==drg.from) t.el.classList.add(t.oneCol?(t.after?'dropAV':'dropBV'):(t.after?'dropA':'dropB'));
   // 화면 끝에 가까우면 자동 스크롤
   const m=60; if(y<m) scrollBy(0,-14); else if(y>innerHeight-m) scrollBy(0,14);
+  const L=$('list'), lr=L.getBoundingClientRect();   // 목록 상자 안에서도 위아래 끝에 가면 스크롤
+  if(y<lr.top+40) L.scrollTop-=14; else if(y>lr.bottom-40) L.scrollTop+=14;
 }
 function endDrag(commit){
   if(!drg) return;
